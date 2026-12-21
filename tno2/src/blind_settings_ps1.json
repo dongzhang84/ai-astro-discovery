@@ -1,0 +1,51 @@
+{
+ "permissions": {
+  "allow": [
+   "Bash",
+   "Edit(~/Projects/tno2-blind/**)",
+   "Read(~/Projects/tno2-blind/**)"
+  ],
+  "deny": [
+   "WebSearch",
+   "WebFetch",
+   "Read(~/Projects/ai-astro-discovery/**)",
+   "Read(~/Projects/ai-astro-truth/**)",
+   "Read(~/.claude/projects/**)",
+   "Read(~/Downloads/**)",
+   "Read(~/Desktop/**)",
+   "Read(~/Documents/**)",
+   "Read(//private/tmp/claude-501/-Users-dong-Projects-ai-astro-discovery/**)",
+   "Read(//private/tmp/claude-501/s/109081992656/**)",
+   "Read(~/.claude/history.jsonl)",
+   "Read(~/.claude/file-history/**)"
+  ]
+ },
+ "sandbox": {
+  "enabled": true,
+  "failIfUnavailable": true,
+  "autoAllowBashIfSandboxed": true,
+  "allowUnsandboxedCommands": false,
+  "network": {
+   "allowedDomains": [
+    "catalogs.mast.stsci.edu",
+    "ps1images.stsci.edu"
+   ]
+  },
+  "filesystem": {
+   "denyRead": [
+    "~/Projects",
+    "~/.claude/projects",
+    "~/Downloads",
+    "~/Desktop",
+    "~/Documents",
+    "/private/tmp/claude-501/-Users-dong-Projects-ai-astro-discovery",
+    "/private/tmp/claude-501/s/109081992656",
+    "~/.claude/history.jsonl",
+    "~/.claude/file-history"
+   ],
+   "allowRead": [
+    "~/Projects/tno2-blind"
+   ]
+  }
+ }
+}
