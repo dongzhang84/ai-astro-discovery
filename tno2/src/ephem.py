@@ -28,6 +28,9 @@ def radec(jd, o):
     ob = tess(jd); tau = 0.33*np.ones(len(np.atleast_1d(jd)))
     for _ in range(4): d = ecl2eq(bary(jd-tau, o))-ob; D = np.linalg.norm(d, axis=1); tau = D/C
     return np.degrees(np.arctan2(d[:, 1], d[:, 0])) % 360, np.degrees(np.arcsin(d[:, 2]/D)), D
+def tile(s, k):
+    """第 k 块切图；200 秒扇区合并后用只含 WCS 和 TIMECORR 的 _meta 文件。"""
+    m = f'{DATA}/cutouts/s{s:04d}_tile{k}_meta.fits'; return m if os.path.exists(m) else m.replace('_meta', '')
 def load(): return json.load(open(f'{DATA}/orbit/orbit.json'))
 if __name__ == '__main__':
     from tess_stars2px import tess_stars2px_function_entry as s2p

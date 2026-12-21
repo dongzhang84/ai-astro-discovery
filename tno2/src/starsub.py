@@ -16,7 +16,7 @@ class MosaicWCS:
     def __init__(self):
         self.t = []
         for k in range(4):
-            h = fits.open(f'{C}/s{s:04d}_tile{k}.fits'); self.t.append((WCS(h[2].header), int(h[1].header['1CRV5P'])-C0, int(h[1].header['2CRV5P'])-R0))
+            h = fits.open(ephem.tile(s, k)); self.t.append((WCS(h[2].header), int(h[1].header['1CRV5P'])-C0, int(h[1].header['2CRV5P'])-R0))
     def __call__(self, ra, dec, spread=False):
         P = np.array([w.all_world2pix(np.c_[ra, dec], 0)+[a, b] for w, a, b in self.t]); cen = np.array([[a+49, b+49] for _, a, b in self.t])
         d = np.hypot(*(P-cen[:, None]).transpose(2, 0, 1)); k = d.argmin(0); out = P[k, np.arange(P.shape[1])]
@@ -27,7 +27,7 @@ def path(w, jd_tess):
 def init(a): global A, SRC, OV; A, SRC, OV = a
 def fit(j): return fit_psf(A, SRC, OV, power=POWER, time=j)
 if __name__ == '__main__':
-    t0 = time.time(); w = MosaicWCS(); T = Z['time']; tc = fits.open(f'{C}/s{s:04d}_tile0.fits')[1].data['TIMECORR']
+    t0 = time.time(); w = MosaicWCS(); T = Z['time']; tc = fits.open(ephem.tile(s, 0))[1].data['TIMECORR']
     good = np.isfinite(T) & (Z['quality'] == 0); tj = T-tc+2457000; p = path(w, tj[good]); full = np.full((len(T), 2), np.nan); full[good] = p
     x0, y0 = (np.round((p.min(0)+p.max(0))/2).astype(int)-SIZE//2); print('区域左下角（拼接图）', x0, y0, ' 路径 x', p[:, 0].min().round(1), p[:, 0].max().round(1), 'y', p[:, 1].min().round(1), p[:, 1].max().round(1))
     g = propagate_catalog_positions(Table.read(f'{ephem.DATA}/gaia_s{s:04d}.fits'), T[good]); xy, P = w(g['ra_epoch'], g['dec_epoch'], True)

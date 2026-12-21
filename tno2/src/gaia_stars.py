@@ -5,7 +5,7 @@ import sys, os, time, numpy as np, requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ephem
 from astropy.io import fits; from astropy.wcs import WCS; from astropy.table import Table
 s = int(sys.argv[1]); C = f'{ephem.DATA}/cutouts'; out = f'{ephem.DATA}/gaia_s{s:04d}.fits'
-z = np.load(f'{C}/s{s:04d}_mosaic.npz'); n = z['flux'].shape[1]; h = fits.open(f'{C}/s{s:04d}_tile0.fits'); w = WCS(h[2].header)
+z = np.load(f'{C}/s{s:04d}_mosaic.npz'); n = z['flux'].shape[1]; h = fits.open(ephem.tile(s, 0)); w = WCS(h[2].header)
 c0, r0 = int(h[1].header['1CRV5P']), int(h[1].header['2CRV5P'])
 ra, de = w.all_pix2world([[(n-1)/2+int(z['col0'])-c0, (n-1)/2+int(z['row0'])-r0]], 0)[0]; rad = (n/2+8)*np.sqrt(2)*21/3600
 print(f'中心 {ra:.4f} {de:+.4f}，半径 {rad:.3f} 度')
