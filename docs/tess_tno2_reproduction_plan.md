@@ -38,7 +38,7 @@ L3 等 L0–L2 做完再决定，原因是数据量大（见第 4 节）。
 防泄漏规则：
 
 - 关闭网络搜索，或只放行数据档案的域名（MAST、IRSA、Gaia）。
-- 答案（表 1 轨道、各扇区位置）不放进这个 repo，单独放在 `~/Projects/ai-astro-truth/`，不给 agent 访问。
+- L1 盲搜在一个新建的干净文件夹里做，只放切图和方法材料，由没见过答案的新会话执行，不给它访问这个 repo。做完把结果拿回来对照。（2026-12-20 改。原定答案不进 repo，但 L0 的脚本和记录里必然有轨道和位置，所以改为把盲搜移出去。）
 - Opus 5.5、Fable 5.2 的知识截止在 2026 年 6 月，早于两篇 MIT 论文。日志里仍要检查 AI 有没有表现出"事先知道答案"的迹象。
 
 ## 4. 数据
@@ -126,11 +126,12 @@ ai-astro-discovery/
   docs/              计划和文献笔记
   tno2/
     src/             代码
-    notebooks/
+    notes/           每一步的工作记录
     data/            下载的数据（加进 .gitignore）
     results/
-  ai-logs/
-~/Projects/ai-astro-truth/   答案，不进 repo，不给 agent 访问
+  ai-logs/           AI 表现记录
+  CHANGELOG.md       流水账
+（L1 盲搜的干净文件夹在 repo 之外，到时新建）
 ```
 
 ## 8. 风险
