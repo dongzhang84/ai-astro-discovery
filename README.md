@@ -1,8 +1,8 @@
 # AI Astro Discovery
 
-**没有方法、没有答案、没有联网：Claude Opus 5.5 从 NASA TESS 的图像里，自己找到了一颗三周前才公布的矮行星候选天体，又在十年前的旧巡天数据里把它找了回来。AI 用时 1 小时 48 分，约 4.5 美元。**
+**不给方法，不给答案，断网：Claude Opus 5.5 从三小块 NASA TESS 图像里，自己找到了一颗上个月才公布的矮行星候选天体。随后只凭自己算出的轨道，又在十年前的 Pan-STARRS 旧数据里把它找了回来。AI 总共用时 1 小时 48 分，约 4.5 美元。**
 
-*In English: given three small patches of TESS images, no method and no hint that anything was there, isolated Claude Opus 5.5 sessions found the dwarf-planet candidate TESS TNO-2, derived its orbit, and recovered it in 2010–2014 Pan-STARRS1 data. AI time: 1 h 48 min, about $4.5 at API prices. The patches were chosen by us and contain the object; the AI did not choose where to look. Records are in Chinese; code and results are in this repository.*
+*In English: given three small patches of TESS images, no method, no network and no word on whether anything was there, isolated Claude Opus 5.5 sessions found the dwarf-planet candidate TESS TNO-2, derived its orbit, and recovered it in 2010–2014 Pan-STARRS1 data. AI time: 1 h 48 min, about $4.5 at API prices. The patches were chosen by us and contain the object; the AI did not choose where to look. Records are in Chinese; code and results are in this repository.*
 
 ![三个扇区的叠加图像，中间的亮点就是它](tno2/l1/a/results/figs/main_candidate_stamps.png)
 
