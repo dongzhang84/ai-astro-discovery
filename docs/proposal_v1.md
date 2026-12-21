@@ -10,6 +10,18 @@
 
 目标是在答案已知的真实任务上检验 AI 能做到哪一步，同时熟悉档案数据和搜索流程，不追求新发现。
 
+**进度**（2026-12-20 更新；具体做法以 [复现计划](tess_tno2_reproduction_plan.md) 为准）
+
+- [x] ~~查清 TNO-2 是怎么找到的，写成[原始工作](tess_tno2_original_work.md)~~
+- [x] ~~写复现计划：L0–L3 四个台阶~~
+- [x] ~~读两篇 MIT 论文（2610.40106、2611.18452）~~
+- [x] ~~装环境（`tno2/requirements.txt`）~~
+- [ ] 确认三个扇区的 SPOC 切图，实测大小和下载时间
+- [ ] L0：沿已知轨道叠图
+- [ ] L1：小天区盲搜
+- [ ] L2：跨扇区连接，在 Pan-STARRS1 和 ZTF 里找回
+- [ ] L3：整块 CCD 盲搜（L0–L2 做完再决定）
+
 **复现对象**
 
 - 天体：TESS TNO-2，Koblischke 用 Claude（[Anthropic 原文](https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data)）和 MIT 团队（[arXiv 2611.18452](https://arxiv.org/abs/2611.18452)）各自找到的同一颗。

@@ -5,3 +5,5 @@
 data/
 *.fits
 *.fits.gz
+.venv/
+__pycache__/
