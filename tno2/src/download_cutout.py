@@ -22,7 +22,8 @@ def one(a):
 if __name__ == '__main__':
     s = int(sys.argv[1]); out = f'{ephem.DATA}/cutouts'; os.makedirs(out, exist_ok=True)
     ra, de, _ = ephem.radec(Time(MID[s]).jd, ephem.load()); z = s2p(1, ra[0], de[0], trySector=s)
-    cam, ccd, col, row = int(z[4][0]), int(z[5][0]), z[6][0], z[7][0]; print(f'S{s} 相机-CCD {cam}-{ccd}，中心像素 {col:.1f}, {row:.1f}')
+    cam, ccd, col, row = int(z[4][0]), int(z[5][0]), z[6][0], z[7][0]; print(f'S{s} 相机-CCD {cam}-{ccd}，目标中点像素 {col:.1f}, {row:.1f}')
+    if 'OFFSET' in os.environ: dx, dy = map(int, os.environ['OFFSET'].split(',')); col, row = col+dx, row+dy   # L1：随机挪开，不让切图中心泄露位置
     jobs = []
     for k, (dx, dy) in enumerate(((-48, -48), (48, -48), (-48, 48), (48, 48))):
         a, d, _ = p2s(s, cam, ccd, col+dx, row+dy); jobs.append((s, k, float(a), float(d), out))

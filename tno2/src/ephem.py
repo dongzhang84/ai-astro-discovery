@@ -3,7 +3,7 @@ import json, os, numpy as np
 from astropy.time import Time
 from astropy.coordinates import get_body_barycentric, SkyCoord
 import astropy.units as u
-HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, '..', 'data')
+HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.environ.get('TNO_DATA', os.path.join(HERE, '..', 'data'))   # L1 的切图放在另一个目录
 GM = 0.01720209895**2*(1+1/1047.3486+1/3497.9+1/22902.9+1/19412.2+1/332946)
 C = 173.1446326847; EPS = np.radians(84381.448/3600)
 def bary(jd, o):
