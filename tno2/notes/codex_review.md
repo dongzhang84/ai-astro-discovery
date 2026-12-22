@@ -1,70 +1,70 @@
 # Codex Review
 
-本次审查集中在 TESS TNO-2 的 PS1 历史数据找回和联合定轨。我检查了代码、日志和结果表，逐条核对了本地缓存的 PS1 原始目录，没有重跑搜索或轨道拟合。
+This review covers the recovery of TESS TNO-2 in archival Pan-STARRS1 (PS1) data and the joint TESS–PS1 orbit fit. I inspected the code, logs and result tables and checked each detection used in the fit against the locally cached PS1 catalogue. I did not rerun the search or refit the orbit.
 
-**现有证据有力支持找回了同一天体。** 可以确认的一处数据错误是 25 个 PS1 探测编号全部失真。对科学结论影响更大的是误差估计，尤其是半长轴的 ±0.009 au 应当如何理解。
+**The evidence strongly supports the identification of the PS1 detections with the object seen by TESS.** I confirmed one data error affecting all 25 PS1 detection IDs. The more consequential scientific question is how much confidence to place in the reported uncertainty of ±0.009 au on the semimajor axis.
 
-## 1. PS1 的 25 个探测编号全部失真
+## 1. All 25 PS1 detection IDs lost precision
 
-[find.py 第 8 行](../l2/src/find.py#L8) 用 `dtype=float` 读入整张表，连同 18 位整数 `detectID` 一起转成了 float64。这些编号超过了 float64 能连续精确表示整数的范围。[final.py 第 32 行](../l2/src/final.py#L32) 再用 `%d` 输出时，丢失的末位已经无法恢复。
+[Line 8 of find.py](../l2/src/find.py#L8) reads all selected columns with `dtype=float`, converting the 18-digit `detectID` integers to float64. At that magnitude, float64 cannot represent every integer exactly. By the time [line 32 of final.py](../l2/src/final.py#L32) formats the IDs with `%d`, the original digits are already lost.
 
-我用观测时间、赤经和赤纬核对了 [detections.csv](../l2/results/detections.csv) 中全部 25 条参与拟合的目录记录。每条都能在缓存中对应到唯一的原始编号，25 个编号无一相同。以下是前三条。
+I matched all 25 catalogue entries used in the fit from [detections.csv](../l2/results/detections.csv) to the cached PS1 data by observation time, right ascension and declination. Each entry matched a unique original ID. All 25 exported IDs differed from their originals. The first three are shown below.
 
-| MJD | PS1 原始 detectID | 仓库输出 |
+| MJD | Original PS1 detectID | Exported detectID |
 |---|---|---|
 | 55510.612025 | 140961177220002983 | 140961177220002976 |
 | 55511.585330 | 141058509220004279 | 141058509220004272 |
 | 55517.582583 | 141658231220004461 | 141658231220004464 |
 
-**影响限于记录追溯。** 读者用这些编号回查 PS1 时可能找不到对应探测。[去重](../l2/src/find.py#L9)使用坐标和时间，[轨道拟合](../l2/src/final.py#L6)使用时间、坐标和位置误差，两处都不依赖编号。
+**The impact is limited to traceability.** Readers querying PS1 by the exported IDs may fail to retrieve the corresponding detections. [Deduplication](../l2/src/find.py#L9) uses coordinates and time. The [orbit fit](../l2/src/final.py#L6) uses time, coordinates and positional uncertainties. Neither step uses the IDs.
 
-**建议修复**　从缓存回填这 25 个编号，读取时将编号作为字符串单独保存，避免再次与浮点列合并。无需重跑搜索或定轨。
+**Recommended fix.** Restore the 25 original IDs from the cache. Read them as strings and keep them separate from the floating-point array. This requires no new search or orbit fit.
 
-## 2. 早期轨道外推偏差达到 2.4″，最终定轨已改用数值积分
+## 2. The initial orbit propagation error reached 2.4″. The final fit used numerical integration.
 
-[orbit.py 的 prop()](../l1/c/src/orbit.py#L4) 把位置传播公式按时间差展开到四次项。离参考历元越远，省略的高阶项影响越大。据 [L2 日志](../l2/results/log.md#L38)，外推到 2014 年底时偏差约 0.24″，到 2010 年初达到 2.4″。这是日志中的比较结果，本次没有独立重算。
+The [prop() function in orbit.py](../l1/c/src/orbit.py#L4) truncates the position series at fourth order in the time elapsed since the reference epoch. The omitted terms grow more important farther from that epoch. The [L2 log](../l2/results/log.md#L38) reports discrepancies of about 0.24″ when extrapolating back to late 2014 and 2.4″ for early 2010. I did not independently recompute these figures.
 
-这个偏差需要分两个阶段判断。
+The implications differ between the two stages.
 
-- **候选搜索和对照。** [find.py](../l2/src/find.py#L27) 用旧公式计算预测位置，真轨迹和 104 条平移对照共用这套预测。2.4″ 小于初筛搜索范围，却大于后续连接常用的 0.5″ 残差门槛。连接时允许重新拟合轨道，能吸收部分偏差。因此不能直接判定会漏掉目标，也不能仅凭搜索范围足够宽就排除漏检。
-- **最终定轨。** [nbody.py](../l2/src/nbody.py#L9) 改用太阳和八大行星的引力做数值积分。[最终拟合](../l2/src/final.py#L6) 用这套模型重新计算了 25 条记录的残差。旧公式的 2.4″ 偏差不能直接算到最终轨道上。
+- **Candidate search and controls.** [find.py](../l2/src/find.py#L27) used the approximate predictions for both the target track and the 104 shifted controls. The 2.4″ discrepancy was smaller than the initial search window but larger than the usual 0.5″ residual threshold for linking detections. Refitting the orbit during linking can absorb some of the discrepancy. Its size alone cannot establish whether the search missed detections.
+- **Final orbit fit.** [nbody.py](../l2/src/nbody.py#L9) numerically integrates the gravitational effects of the Sun and all eight planets. The [final fit](../l2/src/final.py#L6) recomputed the residuals for all 25 detections using this model. The earlier 2.4″ discrepancy therefore does not carry directly into the final orbit.
 
-**判断**　这组候选经数值积分重新拟合后仍能连接 14 晚，支持找回结论。剩下的不确定性在于，改用更精确的传播模型搜索，是否还会找到其他探测、改变对照计数。现有结果无法回答这两个问题。
+**Assessment.** The detections still fit a single orbit across 14 nights after numerical integration, supporting the recovery. The available results cannot establish whether using the more accurate model during the search would have uncovered additional detections or changed the control counts.
 
-## 3. 半长轴的 ±0.009 au 有多可信？
+## 3. How reliable is the ±0.009 au uncertainty on the semimajor axis?
 
-### 位置误差是在看到残差后调整的
+### The positional uncertainty model changed after inspection of the residuals
 
-据 [L2 日志](../l2/results/log.md#L31)，PS1 的位置误差模型调整过一次。代码先合并赤经、赤纬方向的目录误差，设 0.02″ 下限，再按平方和开根号加入额外误差项。
+The [L2 log](../l2/results/log.md#L31) records one adjustment to the PS1 uncertainty model. The code takes the root mean square of the catalogue uncertainties in right ascension and declination, applies a floor of 0.02″ and adds an extra term in quadrature.
 
-| 拟合版本 | 额外误差项 | PS1 位置残差 χ² |
+| Fit | Extra term | χ² of PS1 positional residuals |
 |---|---:|---:|
-| [初次拟合](../l2/src/nbody.py#L35) | 0.05″ | 64.5 |
-| [最终拟合](../l2/src/final.py#L3) | 0.08″ | 44.9 |
+| [Initial fit](../l2/src/nbody.py#L35) | 0.05″ | 64.5 |
+| [Final fit](../l2/src/final.py#L3) | 0.08″ | 44.9 |
 
-我用结果表里的残差和采用误差重新求和，得到 χ² ≈ 44.90，与日志一致。这里的 50 是 25 次探测的两个坐标分量数。拟合还估计了 6 个轨道参数，并使用 TESS 先验，因此不能直接把 50 当成独立自由度。
+I recomputed χ² from the tabulated residuals and adopted uncertainties and obtained 44.90, consistent with the log. The 50 coordinate measurements come from two components for each of 25 detections. The fit also estimates six orbital parameters and incorporates a TESS prior, so the measurement count alone does not give the effective degrees of freedom.
 
-加入额外误差可以补偿目录误差低估。但既然 0.08″ 是参考这批残差选出的，χ² 接近 50 也就不能独立证明误差模型准确。尤其是同一晚多次曝光若共享位置偏差，[拟合程序](../l2/src/nbody.py#L26) 逐点独立加权会低估不确定性。
+An extra term can compensate for underestimated catalogue uncertainties. Because the choice of 0.08″ was informed by these residuals, a χ² near 50 provides no independent validation of the uncertainty model. In particular, if exposures from the same night share an astrometric offset, [weighting each detection independently](../l2/src/nbody.py#L26) can underestimate the uncertainty.
 
-### 留一夜验证和最终拟合使用了不同权重
+### Leave-one-night-out validation used different weights from the final fit
 
-[nbody.py](../l2/src/nbody.py#L40) 的留一夜验证沿用了 0.05″。[报告](../l2/results/report.md#L33) 记载，除一晚偏差 0.53″ 外，其余各晚约在 0.25″ 以内，均通过事先规定的 1″ 门槛。
+The leave-one-night-out test in [nbody.py](../l2/src/nbody.py#L40) retained the 0.05″ term. The [report](../l2/results/report.md#L33) gives mean positional offsets within about 0.25″ on all but one night, which had an offset of 0.53″. Every night passed the predefined 1″ threshold.
 
-这支持跨夜关联。检验报告的是每晚平均位置偏差，且权重与最终拟合不同，因而不足以验证半长轴 ±0.009 au 的误差范围。
+This supports linking the detections across nights. The test measures nightly mean positional offsets and uses different weights from the final fit, so it cannot validate the ±0.009 au uncertainty on the semimajor axis.
 
-### 单独使用 PS1 的比较也有一个限制
+### The “PS1 only” comparison retains a weak TESS prior
 
-| 数据与拟合方式 | 半长轴 a |
+| Fit | Semimajor axis a |
 |---|---:|
-| TESS 先验宽度放大 100 倍 | 62.597 ± 0.020 au |
-| TESS + PS1 联合拟合 | 62.637 ± 0.009 au |
+| TESS prior widened by a factor of 100 | 62.597 ± 0.020 au |
+| Joint TESS + PS1 fit | 62.637 ± 0.009 au |
 
-[final.py 第 8 行](../l2/src/final.py#L8) 中标为 “PS1 only” 的拟合仍保留了很弱的 TESS 先验。两次拟合相差 0.040 au，而且共用同一批 PS1 数据。没有两者的协方差，不能把差值按两次独立测量换算成显著性。
+The fit labelled “PS1 only” on [line 8 of final.py](../l2/src/final.py#L8) still includes a very weak TESS prior. The two estimates differ by 0.040 au and use the same PS1 detections. Assessing the significance of that difference requires accounting for the covariance between the estimates.
 
-**判断**　[联合拟合结果](../l2/results/orbit.csv) 支持半长轴约为 62.64 au。±0.009 au 是给定权重、先验和独立误差假设下的形式误差。现有检验不足以确认真实误差也这么小，也没有证据确定它被低估了多少。
+**Assessment.** The [joint fit](../l2/results/orbit.csv) supports a semimajor axis of about 62.64 au. The quoted ±0.009 au is a formal uncertainty conditional on the adopted weights, prior and assumption of independent errors. The existing checks leave open whether the true uncertainty is that small and how much larger it might be.
 
-## 结论
+## Conclusions
 
-- **天体身份**　25 次目录探测跨越 14 晚，104 条平移对照最多连接 3 晚。结合数值积分拟合，找回同一天体的证据很强。
-- **轨道结果**　编号损坏不参与定轨，早期传播近似已在最终拟合中替换。本次审查没有发现足以推翻轨道中心值的错误。
-- **轨道精度**　最值得保留判断的是 ±0.009 au。若要进一步验证，可直接用已有的 25 条位置和 TESS 后验，按最终权重做留一夜验证，并检查同夜相关误差对半长轴的影响，无需重做盲搜。
+- **Object identification.** The 25 catalogue detections span 14 nights. None of the 104 shifted controls linked more than 3 nights. Together with the numerical orbit fit, this provides strong evidence that PS1 and TESS observed the same object.
+- **Orbital solution.** The fit does not use the corrupted IDs, and numerical integration replaced the earlier approximation in the final fit. I found no error that would invalidate the best-fit orbital parameters.
+- **Orbital precision.** The main open question is the ±0.009 au uncertainty. The existing 25 positions and TESS posterior are sufficient to repeat the leave-one-night-out test with the final weights and assess how correlations within a night affect the semimajor axis. Neither check requires repeating the blind search.
