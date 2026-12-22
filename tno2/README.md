@@ -1,5 +1,7 @@
 # Reproducing the discovery of TESS TNO-2 with Claude Opus 5.5
 
+*Final version (2026-12-21). The version first published, before the review corrections and step 4, is kept unchanged in [`archived/`](archived/).*
+
 ## Summary
 
 In November 2026 two groups independently found TESS TNO-2 (2010 WD81), a dwarf-planet candidate about 57 au from the Sun, hidden in public images from NASA's TESS satellite. One was a team at MIT searching eight years of TESS data. The other was Nolan Koblischke at the University of Toronto, who had Claude Fable 5.2 lead the search and found it in under five hours.
@@ -189,9 +191,9 @@ These times cannot be compared directly with Koblischke's "under five hours": hi
 - **Extra nights:** we do not yet know why we find 11 more Pan-STARRS nights than the paper lists.
 - ZTF, Subaru and the other archives used in the original work were not tried.
 
-## 10. What finding new objects would take
+## 10. Status
 
-Step 4 is the last step of this reproduction. To find objects that are not yet known, a search would have to go where MIT did not look:
+This reproduction is complete; step 4 is its last step. We are not continuing to search TESS for new objects. For the record, finding objects that are not yet known would mean going where MIT did not look:
 
 - **Slow movers beyond about 150 au.** These move less than one pixel a day. The AI's pipeline found only about 25% of injected objects this slow, because its per-pixel drift removal also removes part of their light. The method would have to change first.
 - **More sky.** One detector took 3 h 15 min at full load on a 16-core Mac. A sector has 16 detectors, and there are about 100 sectors. The images are already on AWS, so the search could run there instead of being downloaded.
