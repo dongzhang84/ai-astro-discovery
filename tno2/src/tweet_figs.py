@@ -143,12 +143,13 @@ def kb_xy(jd):
     x, y = a*(np.cos(E) - e), a*np.sqrt(1-e*e)*np.sin(E); cO, sO, cw, sw, ci = np.cos(O), np.sin(O), np.cos(w), np.sin(w), np.cos(i)
     X, Y = (cO*cw - sO*sw*ci)*x + (-cO*sw - sO*cw*ci)*y, (sO*cw + cO*sw*ci)*x + (-sO*sw + cO*cw*ci)*y
     k = np.hypot(X, Y) < 120; return X[k], Y[k], np.where(H < 4, 14, np.where(H < 6, 5, 1.5))[k]
-def orbit_ax(ax, now_dot=True, jd=None):
+def orbit_ax(ax, now_dot=True, jd=None, kb_jd=None):
     jd = now if jd is None else jd
+    kb_jd = jd if kb_jd is None else kb_jd
     ax.set_facecolor(BG); ax.set_aspect('equal')
     # 背景：JPL 小天体库里全部已知海王星外天体 2026-12-21 的位置（不含 2010 WD81 本身）
     if KB is not None:
-        X, Y, S_ = kb_xy(jd); ax.scatter(X, Y, s=S_, c='#7d8796', alpha=.55, lw=0, zorder=1)
+        X, Y, S_ = kb_xy(kb_jd); ax.scatter(X, Y, s=S_, c='#7d8796', alpha=.55, lw=0, zorder=1)
     for r in (50, 100):
         ax.add_patch(plt.Circle((0, 0), r, fill=False, ls=(0, (2, 4)), lw=.6, color='#444444'))
         ax.text(r*np.cos(np.radians(-40)), r*np.sin(np.radians(-40)), f'{r} au', color='#666666', fontsize=7.5, ha='left', va='top')
@@ -163,7 +164,7 @@ def orbit_ax(ax, now_dot=True, jd=None):
     t = kep(*TNO, E2['M_deg'], 2459900.0, now)[0]
     if now_dot: ax.plot(*t, 'o', color=ACC, ms=8, mec='white', mew=.8, zorder=6); ax.text(t[0], t[1]+5, 'TESS TNO-2\nnow, 57 au', color=ACC, fontsize=10, ha='center', va='bottom')
     q = kep(*TNO, 0, 0, 0)[0]; ax.plot(*q, '+', color=ACC, ms=7); ax.text(q[0]-3, q[1], 'closest to Sun\nin 2095', color='#d9b57a', fontsize=8, ha='right', va='center')
-    ax.text(.02, .02, f'orbit fitted by Claude:  a = {TNO[0]:.1f} au,  e = {TNO[1]:.2f},  tilt = {TNO[2]:.1f}°\ngrey dots: ~9,000 known objects beyond Neptune (JPL)\nview from above the planets\' plane', transform=ax.transAxes, color='#aaaaaa', fontsize=7.5)
+    ax.text(.02, .02, f'orbit fitted by Claude:  a = {TNO[0]:.1f} au,  e = {TNO[1]:.2f},  tilt = {TNO[2]:.1f}°\ngrey dots: ~9,000 known objects beyond Neptune (JPL), shown at 2012\nview from above the planets\' plane', transform=ax.transAxes, color='#aaaaaa', fontsize=7.5)
     L = np.abs(np.r_[o.ravel(), p.ravel()]).max()*1.05; ax.set_xlim(-L, L); ax.set_ylim(-L, L)
     ax.set_xticks([]); ax.set_yticks([]); [s.set_visible(False) for s in ax.spines.values()]
 
@@ -197,20 +198,29 @@ for n, r in sorted(best.items()):
 print('nights', [(Time(t, format='mjd').iso[:10], b, s) for t, b, _, s in SEL])
 o_full = ell(*TNO)
 TRAIL = np.vstack([kep(*TNO, E2['M_deg'], 2459900.0, j) for j in np.linspace(SEL[0][0]+2400000.5, SEL[-1][0]+2400000.5, 200)])
-def dframe(f, i):
-    t, b, a, s = SEL[i]; ax = f.add_axes([.03, .12, .44, .72])
+KB_JD = Time('2012-12-01').jd          # 背景灰点固定在这一天，不随帧动
+FRAMES = []
+for i in range(len(SEL)):
+    j0 = SEL[i][0] + 2400000.5
+    FRAMES += [(i, j0)]*4                 # 停留
+    if i + 1 < len(SEL):
+        j1 = SEL[i+1][0] + 2400000.5
+        FRAMES += [(i, j0 + (j1 - j0)*u_) for u_ in np.linspace(0, 1, 9)[1:-1]]   # 过渡
+def dframe(f, n):
+    i, jd = FRAMES[n]; t, b, a, s = SEL[i]
+    ax = f.add_axes([.03, .12, .44, .72])
     m = np.nanmedian(a); sd = 1.4826*np.nanmedian(np.abs(a - m))
     ax.imshow(a, origin='lower', cmap='gray', vmin=m-1.5*sd, vmax=m+9*sd, interpolation='bicubic')
     x = y = 2*22/2 - .5; ax.plot([x-8, x-4], [y, y], color=ACC, lw=2); ax.plot([x+4, x+8], [y, y], color=ACC, lw=2)
     ax.plot([2*22-3-20, 2*22-3], [2.5, 2.5], color=FG, lw=1.5); ax.text(2*22-13, 3.6, '5″', color=FG, ha='center', fontsize=9)
     ax.text(1.5, 2*22-2, f'Pan-STARRS  {Time(t, format="mjd").iso[:10]}  ({b} band)', color=FG, fontsize=10, va='top')
     ax.set_xticks([]); ax.set_yticks([]); [q.set_visible(False) for q in ax.spines.values()]
-    jd = t + 2400000.5; oa = f.add_axes([.52, .06, .46, .82]); orbit_ax(oa, now_dot=False, jd=jd)
+    oa = f.add_axes([.52, .06, .46, .82]); orbit_ax(oa, now_dot=False, jd=jd, kb_jd=KB_JD)
     p = kep(*TNO, E2['M_deg'], 2459900.0, jd)[0]
-    k = int(round((jd - TRAIL[0, 0]*0 - (SEL[0][0]+2400000.5)) / max(SEL[-1][0]-SEL[0][0], 1) * 199))
-    oa.plot(TRAIL[:k+1, 0], TRAIL[:k+1, 1], color='white', lw=2.5, zorder=7)
-    oa.plot(*p, 'o', color=ACC, ms=8, mec='white', mew=.8, zorder=8)
-    oa.text(p[0], p[1]+5, f'TESS TNO-2\n{Time(t, format="mjd").iso[:10]}', color=ACC, fontsize=10, ha='center', va='bottom')
+    k = int(round((jd - (SEL[0][0]+2400000.5)) / (SEL[-1][0]-SEL[0][0]) * 199))
+    oa.plot(TRAIL[:k+1, 0], TRAIL[:k+1, 1], color='white', lw=3.5, zorder=7, solid_capstyle='round')
+    oa.plot(*p, 'o', color=ACC, ms=11, mec='white', mew=1.2, zorder=8)
+    oa.text(p[0], p[1]+5, f'TESS TNO-2\n{Time(jd, format="jd").iso[:10]}', color=ACC, fontsize=10, ha='center', va='bottom')
     # 放大框：2010–2014 这一段轨道
     cx, cy = TRAIL.mean(0); h = 2.6
     ins = f.add_axes([.535, .60, .15, .27]); ins.set_facecolor('#1b1b1b'); ins.set_aspect('equal')
@@ -221,7 +231,6 @@ def dframe(f, i):
         ins.text(q[0], q[1]-.55, str(yr), color='#bbbbbb', fontsize=6.5, ha='center', va='top')
     ins.set_xlim(cx-h, cx+h); ins.set_ylim(cy-h*.9, cy+h*.9); ins.set_xticks([]); ins.set_yticks([])
     [q.set_color('#666666') for q in ins.spines.values()]; ins.text(.04, .93, 'zoom', transform=ins.transAxes, color='#999999', fontsize=7, va='top')
-    oa.add_patch(plt.Rectangle((cx-h, cy-h*.9), 2*h, 1.8*h, fill=False, color='#888888', lw=.7, zorder=9))
     f.text(.5, .93, 'TESS TNO-2, found again by Claude Opus 5.5 in 2010–2014 data', color=FG, ha='center', fontsize=13, weight='bold')
     f.text(.25, .06, f'night {i+1} of {len(SEL)} shown  ·  found on 14 nights in all', color='#aaaaaa', ha='center', fontsize=9)
-gif('fig_orbit_years.gif', dframe, len(SEL), (10, 5.2), dur=900)
+gif('fig_orbit_years.gif', dframe, len(FRAMES), (10, 5.2), dur=180)
