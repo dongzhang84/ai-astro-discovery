@@ -1,6 +1,6 @@
 # Step 9: corrections after the Codex review
 
-2026-12-21, 16:57–17:10 (about 15 min, including writing this note).
+2026-12-21, 16:57–17:04 (7 min, including writing this note).
 
 These are **post-hoc corrections made by Claude Code with the answer known**. They are not part of the blind test and do not change the reported AI times (26 / 77 / 31 min). The first-pass results stay unchanged in [`tno2/`](../../tno2/) and in `l2/results/` here; everything new is in [`l2/results_v2/`](../l2/results_v2/).
 
