@@ -150,7 +150,7 @@ After the runs, OpenAI Codex reviewed the archive recovery and orbit fit: [codex
 
 None of this changes the conclusions: the object recovered is TESS TNO-2, and the orbit agrees with the MIT paper. The AI's first-pass results are kept unchanged in `l2/results/` (and in the [`tno2`](../tno2/) folder), so that the reported times stay accurate; corrected outputs are in `l2/results_v2/`.
 
-## L3: blind search of a whole TESS CCD (in progress)
+## L3: blind search of a whole TESS CCD
 
 **Goal.** Measure how many known objects an isolated AI session finds when it searches an entire TESS CCD with no method and no hint, how many it misses, how many false objects it reports, and how long it takes on one Mac. This is the step before searching where the MIT survey did not look (for example objects beyond 150 au, which move less than one pixel per day).
 
@@ -162,12 +162,27 @@ None of this changes the conclusions: the object recovered is TESS TNO-2, and th
 
 **Scoring.** Each reported object is matched to the JPL list and the MIT paper. We report found, missed (with their brightness and motion) and false, plus the wall-clock time and cost.
 
+**Result (first pass, 2026-12-21).** The session ran for 3 h 15 min (17:41–20:56) and cost $7.92. It reported three objects as real and one as possible. All four are known objects; it reported no false object.
+
+| AI label | Significance | AI distance (if bound, prograde) | Known object | V | True distance |
+| --- | --- | --- | --- | --- | --- |
+| A | 37σ | 33–42 au | (84922) 2003 VS2 | 19.6 | 36.7 au |
+| B | 15σ | 38–48 au | (19521) Chaos | 20.8 | 41.3 au |
+| C | 12σ | 54–64 au | TESS TNO-2 (2010 WD81) | 21.2 | 57.8 au |
+| p1 (possible) | 7.5σ | – | 2018 RW137 | 21.4 | 34.2 au |
+
+Missed: (143991) 2003 YO179 (V 21.6) lies in the scattered-light corner that the session excluded; 2003 UP292 (V 21.8) is at the CCD edge and below the session's measured 50% limit (V ≈ 21.5). The two objects at V ≈ 22.3 are beyond reach. The session's own completeness test (400 injected fakes) gives about 77% for bright objects and 50% at V ≈ 21.5. Its null tests (sign-flipped and prograde searches) gave zero detections above its threshold.
+
+The session found its own mistakes and fixed them: it restarted the search after the first maps showed stripes and too many peaks, and it found that the noise was 1.55 times the formal value and rescaled it. Files: [report](l3/results/report.md), [log](l3/results/log.md), [objects](l3/results/objects.csv), [candidates](l3/results/candidates.csv), [code](l3/src), [answer key](l3/answer_key.csv).
+
+The Mac's CPU ran at about 88 °C on average (peaks up to 107 °C), with fans at about 3,500 rpm, for over three hours. Heavy runs like this will move off the Mac.
+
 ## Files
 
 | What | Where |
 | --- | --- |
-| Task given to each blind session | [step 1](l1/a/TASK.md) ([method](l1/a/METHOD.md)), [step 2](l1/c/TASK.md), [step 3](l2/TASK.md) |
-| Each session's own report and log | [step 1](l1/a/results/report.md), [step 2](l1/c/results/report.md), [step 3](l2/results/report.md) |
+| Task given to each blind session | [step 1](l1/a/TASK.md) ([method](l1/a/METHOD.md)), [step 2](l1/c/TASK.md), [step 3](l2/TASK.md), [L3](l3/TASK.md) |
+| Each session's own report and log | [step 1](l1/a/results/report.md), [step 2](l1/c/results/report.md), [step 3](l2/results/report.md), [L3](l3/results/report.md) |
 | Code written by the AI | `l1/a/src`, `l1/c/src`, `l2/src` |
 | Every Pan-STARRS detection | [detections.csv](l2/results/detections.csv) (first pass), [with corrected IDs](l2/results_v2/detections_ids_fixed.csv) |
 | Our scripts (data, step 0, isolation, figures) | `src` |
