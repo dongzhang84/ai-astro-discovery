@@ -10,7 +10,7 @@ We are not the discoverers. This is a reproduction: a different model, with the 
 
 ![Pan-STARRS images from 2010–2014 (left) and the orbit Claude fitted (right)](figs/ps1_orbit.gif)
 
-*Figure 1. Left: Pan-STARRS images of TESS TNO-2 on 8 of the 14 nights Claude found (the object sits between the orange marks). Right: its position on the same date, on the orbit Claude fitted. Planets move with the date; the ~9,000 known objects beyond Neptune (grey, from JPL) are fixed at their 2012 positions.*
+*Figure 1. Left: Pan-STARRS images of TESS TNO-2 on 8 of the 14 nights Claude found (the object sits between the orange marks). Right: its position on the same date, on the orbit Claude fitted. Planets and the ~9,000 known objects beyond Neptune (grey, from JPL) are shown at the same date.*
 
 ## 1. The object and the original work
 
