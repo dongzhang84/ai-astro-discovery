@@ -1,0 +1,2 @@
+﻿id,sectors,epoch_jd_tdb,frame,a_au,a_au_err,e,e_err,i_deg,i_deg_err,node_deg,node_deg_err,argperi_deg,argperi_deg_err,M_deg,M_deg_err,q_au,q_au_err,r_bary_au,r_bary_au_err,ra_bary_deg,dec_bary_deg,rdot_au_per_day,rdot_err,perihelion_year,perihelion_year_err,T_mag_s19_s59_s73,note
+A,s0019;s0059;s0073,2459900.0,"barycentric, ecliptic J2000",62.5962,1.0143,0.4470,0.0152,16.3988,0.0034,332.2706,0.0337,215.6172,0.6655,-52.8848,2.3687,34.6152,0.4226,56.7454,0.0704,81.92410,38.60004,-0.001049,0.000025,2096,0.9,20.45/20.39/20.34,误差=MCMC与8个注入副本拟合散布的平方和；对太阳系质心的二体轨道，未计行星摄动；未认出对应的已知天体
