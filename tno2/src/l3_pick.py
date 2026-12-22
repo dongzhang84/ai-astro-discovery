@@ -6,7 +6,7 @@ from astropy.time import Time
 from astropy.coordinates import get_body_barycentric
 from tess_stars2px import tess_stars2px_function_entry as t2p
 K2 = 0.01720209895**2; EPS = np.radians(23.4392911)
-d = json.load(open(sys.argv[1] if __name__ == "__main__" else "../tno2/data/sbdb/tno.json")); rows = []
+d = json.load(open(sys.argv[1] if __name__ == "__main__" else "data/sbdb/tno.json")); rows = []
 for r in d['data']:
     try: rows.append((r[0].strip(), *[float(x) for x in r[1:9]]))
     except (TypeError, ValueError): pass

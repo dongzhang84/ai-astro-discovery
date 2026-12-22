@@ -4,7 +4,10 @@
 
 ## 2026-12-21
 
-- **tno2-extended 第 9 步，按 Codex 审查修正**（事后、知道答案，`tno2/` 不动）：25 个探测编号全部找回；改用数值积分重跑搜索和 104 条对照，结果不变；半长轴误差由 ±0.009 改为 ±0.04 au（主要来自 TESS 先验），与论文一致。见 [记录](tno2-extended/notes/09-codex-fixes.md)。
+- **文件夹改名**：第一遍公开版本 `tno2/` 改名为 `tno2-archived/`（内容不变）；`tno2-extended/` 改名为 `tno2/`，以后以它为准。Python 环境移到新的 `tno2/.venv`。
+- **L3 整块探测器盲搜**（第 19 扇区 1-4，不给方法）：3 小时 15 分、7.92 美元，比 V≈21.5 亮的 4 个已知天体全部找到（其中 1 个标为“可能”），没有报假天体。见 [记录](tno2/notes/10-l3-whole-ccd.md)。
+
+- **tno2-extended 第 9 步，按 Codex 审查修正**（事后、知道答案，`tno2/` 不动）：25 个探测编号全部找回；改用数值积分重跑搜索和 104 条对照，结果不变；半长轴误差由 ±0.009 改为 ±0.04 au（主要来自 TESS 先验），与论文一致。见 [记录](tno2/notes/09-codex-fixes.md)。
 
 - 新增英文 `tno2/README.md` 和动图 `tno2/figs/ps1_orbit.gif`（Pan-STARRS 2010–2014 照片与 AI 定的轨道同步）；作图脚本 `tno2/src/tweet_figs.py`。
 
