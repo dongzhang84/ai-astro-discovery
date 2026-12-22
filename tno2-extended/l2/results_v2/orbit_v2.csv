@@ -1,0 +1,9 @@
+﻿parameter,joint,formal_err,PS1_dominated,PS1_dominated_err,systematic,recommended_err,note
+a_au,62.63746,0.00902,62.59667,0.02036,0.04079,0.04178,"epoch JD 2459900.0 TDB, barycentric osculating, ecliptic J2000"
+e,0.45093,0.00012,0.45037,0.00028,0.00056,0.00058,"epoch JD 2459900.0 TDB, barycentric osculating, ecliptic J2000"
+i_deg,16.40040,0.00008,16.40035,0.00008,0.00005,0.00009,"epoch JD 2459900.0 TDB, barycentric osculating, ecliptic J2000"
+node_deg,332.25377,0.00122,332.25449,0.00127,0.00072,0.00141,"epoch JD 2459900.0 TDB, barycentric osculating, ecliptic J2000"
+argperi_deg,215.81371,0.00752,215.84449,0.01580,0.03078,0.03168,"epoch JD 2459900.0 TDB, barycentric osculating, ecliptic J2000"
+M_deg,-52.58141,0.02070,-52.67840,0.04817,0.09699,0.09918,"epoch JD 2459900.0 TDB, barycentric osculating, ecliptic J2000"
+q_au,34.39214,0.00334,34.40503,0.00667,0.01289,0.01331,"epoch JD 2459900.0 TDB, barycentric osculating, ecliptic J2000"
+r_bary_au,56.68689,0.00132,56.69217,0.00270,0.00528,0.00544,"epoch JD 2459900.0 TDB, barycentric osculating, ecliptic J2000"

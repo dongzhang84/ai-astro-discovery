@@ -4,6 +4,8 @@
 
 ## 2026-12-21
 
+- **tno2-extended 第 9 步，按 Codex 审查修正**（事后、知道答案，`tno2/` 不动）：25 个探测编号全部找回；改用数值积分重跑搜索和 104 条对照，结果不变；半长轴误差由 ±0.009 改为 ±0.04 au（主要来自 TESS 先验），与论文一致。见 [记录](tno2-extended/notes/09-codex-fixes.md)。
+
 - 新增英文 `tno2/README.md` 和动图 `tno2/figs/ps1_orbit.gif`（Pan-STARRS 2010–2014 照片与 AI 定的轨道同步）；作图脚本 `tno2/src/tweet_figs.py`。
 
 - **第 8 步 L2 旧数据找回**：没见过答案的会话只用盲搜的轨道，31 分钟在 Pan-STARRS1 里找到 14 晚 25 次探测，a = 62.637 ± 0.009（论文 62.645 ± 0.020）。还欠：比论文多出的晚上原因不明，ZTF 没做。见 [记录](tno2/notes/08-L2-旧数据找回.md)。写了 README。

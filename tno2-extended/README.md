@@ -84,14 +84,16 @@ A third new session received only the orbit from step 2 (not the paper's orbit) 
 
 Before downloading anything, it wrote down its criteria for a detection: at least 3 nights and 4 detections, residuals ≤ 0.5″, better than at least 100 shifted fake tracks, and every night predictable from the others. It did not change them afterwards.
 
-**Result:** **25 detections on 14 nights**, from 2010 Nov 10 to 2014 Dec 3. The 104 fake tracks linked at most 3 nights. Leaving out any one night, the others predict it to within about 0.25″ (one night 0.53″). Adding these positions shrinks the orbit errors about a hundredfold:
+**Result:** **25 detections on 14 nights**, from 2010 Nov 10 to 2014 Dec 3. The 104 fake tracks linked at most 3 nights. Leaving out any one night, the others predict it to within about 0.25″ (one night 0.53″). Adding these positions shrinks the error on a about 25-fold:
 
 | | TESS only (step 2) | TESS + Pan-STARRS | MIT paper |
 | --- | --- | --- | --- |
-| a (au) | 62.6 ± 1.0 | 62.637 ± 0.009 | 62.645 ± 0.020 |
-| e | 0.447 ± 0.015 | 0.4509 ± 0.0001 | 0.4511 ± 0.0002 |
+| a (au) | 62.6 ± 1.0 | 62.64 ± 0.04 | 62.645 ± 0.020 |
+| e | 0.447 ± 0.015 | 0.4509 ± 0.0006 | 0.4511 ± 0.0002 |
 | i | 16.399° | 16.4004° | 16.4004° |
-| q (au) | 34.6 ± 0.4 | 34.392 ± 0.003 | 34.388 ± 0.006 |
+| q (au) | 34.6 ± 0.4 | 34.39 ± 0.01 | 34.388 ± 0.006 |
+
+The TESS + Pan-STARRS errors are the corrected ones from the review below (step 9). The first pass reported a = 62.637 ± 0.009 au and called the improvement a hundredfold; that error was only the formal one and left out a systematic from the TESS positions.
 
 The paper lists Pan-STARRS positions on 3 nights; our 14 include its first and last night. We checked all 25 positions against the paper's orbit ourselves: they share one small constant offset (about 1.6″, from reading the orbit off the paper's figure) and scatter by about 0.15″ around it.
 
@@ -138,9 +140,15 @@ These times cannot be compared directly with Koblischke's "under five hours": hi
 1. Let the AI choose where in the sky to look.
 2. Search whole TESS detectors (about 110 times the area of a patch) and see what else it finds.
 
-## Independent review
+## Independent review and corrections
 
-After the runs, OpenAI Codex reviewed the archive recovery and orbit fit: [codex_review.md](notes/codex_review.md). It found a few minor errors: the 25 Pan-STARRS detection IDs lost their last digits when read as floating-point numbers, the search stage used an approximate orbit propagator, and the ±0.009 au error on the semi-major axis is a formal error that likely understates the true uncertainty. None of these affects the conclusions: the object recovered is TESS TNO-2, and the orbit agrees with the MIT paper. We have left the AI's first-pass results unchanged, so that the reported times stay accurate.
+After the runs, OpenAI Codex reviewed the archive recovery and orbit fit: [codex_review.md](notes/codex_review.md). It raised three points, which we then checked and corrected after the fact, with the answer known ([step 9](notes/09-codex-fixes.md)):
+
+1. **The 25 Pan-STARRS detection IDs had lost their last digits** (read as floating-point numbers). All 25 were recovered from the raw catalogue.
+2. **The search used an approximate orbit propagator** (2.4″ off in 2010). Rerun with the N-body propagator, it finds the same 25 detections on the same 14 nights, the 104 control tracks still link at most 3 nights, and no detection near the orbit was missed.
+3. **The ±0.009 au error on a was too optimistic.** The Pan-STARRS data alone support about ±0.01 au, but the result depends on the TESS positions, which carry a systematic error. The corrected value is a = 62.64 ± 0.04 au.
+
+None of this changes the conclusions: the object recovered is TESS TNO-2, and the orbit agrees with the MIT paper. The AI's first-pass results are kept unchanged in `l2/results/` (and in the [`tno2`](../tno2/) folder), so that the reported times stay accurate; corrected outputs are in `l2/results_v2/`.
 
 ## Files
 
@@ -149,7 +157,7 @@ After the runs, OpenAI Codex reviewed the archive recovery and orbit fit: [codex
 | Task given to each blind session | [step 1](l1/a/TASK.md) ([method](l1/a/METHOD.md)), [step 2](l1/c/TASK.md), [step 3](l2/TASK.md) |
 | Each session's own report and log | [step 1](l1/a/results/report.md), [step 2](l1/c/results/report.md), [step 3](l2/results/report.md) |
 | Code written by the AI | `l1/a/src`, `l1/c/src`, `l2/src` |
-| Every Pan-STARRS detection | [detections.csv](l2/results/detections.csv) |
+| Every Pan-STARRS detection | [detections.csv](l2/results/detections.csv) (first pass), [with corrected IDs](l2/results_v2/detections_ids_fixed.csv) |
 | Our scripts (data, step 0, isolation, figures) | `src` |
 | Working notes and measured times | [notes](notes/README.md), [times](notes/用时.md) |
 | AI mistakes and human interventions | [ai-logs](../ai-logs/) |

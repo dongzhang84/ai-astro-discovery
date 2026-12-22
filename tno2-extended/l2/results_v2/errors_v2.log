@@ -1,0 +1,31 @@
+A {'a': 62.637460600010904, 'a_err': 0.008916711362624844, 'chi2': 44.90346229111022, 'n': 50}
+B night 55510 n=1 offset 0.001 0.119  chi2(2) 0.80  pred sig 0.135 0.133
+B night 55511 n=1 offset -0.043 -0.023  chi2(2) 0.16  pred sig 0.122 0.119
+B night 55517 n=2 offset -0.108 -0.011  chi2(2) 1.43  pred sig 0.091 0.086
+B night 55596 n=2 offset -0.011 -0.010  chi2(2) 0.02  pred sig 0.110 0.094
+B night 55843 n=1 offset 0.466 -0.262  chi2(2) 12.38  pred sig 0.153 0.148
+B night 55929 n=2 offset -0.015 -0.036  chi2(2) 0.22  pred sig 0.085 0.083
+B night 56209 n=1 offset -0.115 -0.004  chi2(2) 0.90  pred sig 0.122 0.114
+B night 56211 n=1 offset 0.025 -0.008  chi2(2) 0.06  pred sig 0.107 0.099
+B night 56291 n=2 offset 0.020 0.027  chi2(2) 0.17  pred sig 0.082 0.079
+B night 56310 n=2 offset 0.030 0.068  chi2(2) 0.91  pred sig 0.083 0.076
+B night 56624 n=4 offset 0.069 0.020  chi2(2) 1.20  pred sig 0.066 0.064
+B night 56663 n=2 offset 0.138 0.003  chi2(2) 2.73  pred sig 0.084 0.079
+B night 56911 n=1 offset 0.110 0.002  chi2(2) 0.66  pred sig 0.135 0.126
+B night 56994 n=3 offset -0.232 -0.030  chi2(2) 9.34  pred sig 0.077 0.076
+B sum chi2 31.0 / 28
+C s_n 0.00  -lnL -86.39  a 62.6375 +- 0.0089
+C s_n 0.03  -lnL -85.94  a 62.6383 +- 0.0093
+C s_n 0.06  -lnL -84.26  a 62.6396 +- 0.0098
+C s_n 0.09  -lnL -81.60  a 62.6404 +- 0.0099
+C s_n 0.12  -lnL -78.54  a 62.6409 +- 0.0110
+C s_n 0.15  -lnL -75.42  a 62.6411 +- 0.0116
+C s_n 0.20  -lnL -70.45  a 62.6413 +- 0.0123
+C s_n 0.30  -lnL -61.89  a 62.6414 +- 0.0155
+D jackknife a err 0.0047
+D bootstrap {'n': 150, 'a_err': 0.005321908270538734, 'ps1only_minus_joint_mean': -0.04579922262846438, 'ps1only_minus_joint_std': 0.06448446086608627}
+E prior x0.5  a 62.6433 +- 0.0057
+E prior x1  a 62.6375 +- 0.0090
+E prior x3  a 62.6141 +- 0.0166
+E prior x10  a 62.5990 +- 0.0201
+E prior x100  a 62.5967 +- 0.0197
