@@ -4,7 +4,9 @@
 
 In November 2026 two groups independently found TESS TNO-2 (2010 WD81), a dwarf-planet candidate about 57 au from the Sun, hidden in public images from NASA's TESS satellite. One was a team at MIT searching eight years of TESS data. The other was Nolan Koblischke at the University of Toronto, who had Claude Fable 5.2 lead the search and found it in under five hours.
 
-We repeated the work with **Claude Opus 5.5** in Claude Code, keeping the answer hidden from the AI. In fresh sessions with no internet access, the AI found the object in TESS images in **26 minutes** when given the published method, and in **77 minutes** when given no method at all. Then, using only the orbit it had derived itself, it found the object again on **14 nights of Pan-STARRS data from 2010–2014** in another **31 minutes**. Its final orbit agrees with the MIT paper within the errors. The AI sessions cost about $6.6 in total at API prices, and everything ran on one Mac.
+We repeated the work with **Claude Opus 5.5** in Claude Code, keeping the answer hidden from the AI. In fresh sessions with no internet access, the AI found the object in TESS images in **26 minutes** when given the published method, and in **77 minutes** when given no method at all. Then, using only the orbit it had derived itself, it found the object again on **14 nights of Pan-STARRS data from 2010–2014** in another **31 minutes**. Its final orbit agrees with the MIT paper within the errors.
+
+Finally, a fresh session was given **a whole TESS detector** (12° × 12°, 1155 images) with no method and no hint of what it contained. In **3 h 15 min** it found **every known object bright enough for TESS** (four of four brighter than V ≈ 21.5, including TNO-2, one of them flagged only as "possible"), reported **no false objects**, and measured its own detection limit correctly. The AI sessions cost about $14.5 in total at API prices, and everything ran on one Mac.
 
 We are not the discoverers. This is a reproduction: a different model, with the answer hidden, to test whether an AI can do this again.
 
@@ -103,7 +105,54 @@ The paper lists Pan-STARRS positions on 3 nights; our 14 include its first and l
 
 **Time:** 31 min 15 s, $1.70, 27 turns, about 1.1 GB downloaded, no human intervention.
 
-## 6. Time and cost
+## 6. Step 4: blind search of a whole TESS detector
+
+Steps 1–3 searched three small patches that we knew contained the object. Step 4 asks a harder question: given an entire detector, with no method and no hint of what is there, how many real objects does the AI find, how many does it miss, and how many false ones does it report?
+
+**Field.** TESS sector 19, camera 1, CCD 4: about 12° × 12° of sky (roughly 110 times the area of one patch), 2019 Nov 28 – Dec 23, 1155 thirty-minute images. We chose it because, among the sectors with 30-minute images (1–26), it holds the most known trans-Neptunian objects bright enough for TESS in the JPL list. Eight known objects cross it: four brighter than V ≈ 21.5 ((84922) 2003 VS2, (19521) Chaos, TNO-2 and 2018 RW137), two at V 21.6–21.8 and two at V ≈ 22.3. The patches of steps 1–3 were cut from this detector. The list of known objects is the [answer key](l3/answer_key.csv); it was never in the session's folder.
+
+**Data (prepared by us, 31 min).** The images were streamed from the public MAST copy on AWS (41 GB in 13 min), cropped to the 2048 × 2048 science pixels and packed into one 19 GB array; the downloaded files were deleted. Each image kept its header and sky coordinates. We added the mid-exposure time and TESS's position, and a Gaia DR3 star list (802,000 stars to G = 17).
+
+**Task.** Find moving objects in the outer solar system, "report every object you believe is real", and say how complete the search is. No method, no paper, no network. Time limit 10 hours. Text: [l3/TASK.md](l3/TASK.md).
+
+**What the AI built.** Everything below was the session's own choice ([its log](l3/results/log.md)):
+
+- Combined the images into 3-hour bins, removed the static sky with a per-pixel template, and fitted out slow drifts pixel by pixel.
+- Measured the star image from 1454 Gaia stars and its own magnitude zero point.
+- Searched about 37,000 motions (roughly 11–800 au) by shift-and-stack over the full detector, including the curvature caused by TESS's own orbit.
+- **Null tests.** It ran the identical search on three sets that cannot contain real objects: the data with the sign flipped, and the "prograde" direction in which outer-solar-system objects cannot move at this time of year, plain and sign-flipped. It set its threshold where those null sets give zero detections.
+- **Noise calibration.** It found that the stacked significance was 1.55 times wider than random noise, because the field is crowded (near the Galactic plane), and rescaled all significances by that factor.
+- **Completeness.** It injected 400 fake objects into the raw images and ran the full pipeline on them.
+- **Distances.** It fitted each object's distance from the parallax caused by TESS's and Earth's motion.
+
+It also caught its own mistakes. When its first search maps showed stripes and 21,000 peaks, it stopped the search at 65%, added a cleaning step and started again. It noticed that a time table was out of date after the change, and that two of its fits had wrong inputs (photometry read from the wrong time bins; Earth's motion counted twice). It fixed each one and wrote it in its log.
+
+**Result.**
+
+| AI label | AI significance | AI V (est.) | AI distance from TESS | Known object | V (JPL) | Distance (JPL) | Position error |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A | 37σ | 19.6 | 34.5 au (31–39) | (84922) 2003 VS2 | 19.6 | 35.7 au | 6.3″ |
+| B | 15σ | 21.0 | 45 au (37–59) | (19521) Chaos | 20.8 | 40.3 au | 6.6″ |
+| C | 12σ | 21.0 | 84 au (64–128); 54–64 au if bound and prograde | TESS TNO-2 (2010 WD81) | 21.3 | 56.9 au | 6.3″ |
+| p1, "possible" | 7.5σ | 21.7 | — | 2018 RW137 | 21.5 | 33.2 au | 8.4″ |
+
+- **Found:** all four known objects brighter than V ≈ 21.5. The fourth was reported as "possible", not claimed, because its signal lies where the null tests also produce a few false peaks.
+- **False:** none. No reported object, real or possible, is spurious.
+- **Missed:** 2003 YO179 (V 21.6) crosses the corner that the AI excluded because of scattered light. 2003 UP292 (V 21.8) runs along the detector edge and is fainter than the AI's measured 50% limit. 2024 XX49 and 2025 BD4 (V ≈ 22.3) are too faint for TESS.
+- **Its own limit was right.** Its injection test gives 50% completeness at V ≈ 21.5 and about 77% for brighter objects. In practice it found everything brighter than V 21.5 and nothing fainter. Completeness falls to about 25% for slow motions (under 1.5 pixels a day, roughly beyond 100 au).
+- **Accuracy.** Positions are 6–8″ from JPL (about 0.3 TESS pixel), larger than the ±2.5″ it quoted, and mostly in the same direction, which suggests one shared systematic that we have not traced. Its sector-average motions match JPL (2003 VS2: −4.048 vs −4.042 pixels a day). For TNO-2 the parallax alone preferred 84 au; the AI noted that a bound prograde orbit requires 54–64 au and reported both. The true value is 56.9 au.
+
+![Whole detector with the tracks of known objects and the AI's detections](figs/l3_ccd_map.png)
+
+*Figure 5. The whole detector (one image). Green: known objects the AI found. Red: known objects it missed. Blue circles: positions the AI reported. Orange box: the corner the AI excluded because of scattered light.*
+
+![The AI's stamps of its objects and the strongest rejected candidates](l3/results/stamps.png)
+
+*Figure 6. Made by the AI. Rows A, B, C: its three objects; p1: the "possible" one (2018 RW137); p2–p4: the strongest candidates it rejected. Columns: all images stacked along the motion, each of the two TESS orbits separately, and a stack with no motion (a real moving object disappears).*
+
+**Time:** 3 h 15 min (17:41–20:56), $7.92, 125 turns, no human intervention. About 1 h 20 min of this was the two full-detector searches. The run used about 11 of the Mac's 16 cores; the CPU stayed at about 88 °C (peaks of 100–107 °C) with the fans at about 3,500 rpm throughout. Larger searches should not run on a laptop.
+
+## 7. Time and cost
 
 | Step | Who | Time | Cost (API prices) |
 | --- | --- | --- | --- |
@@ -112,22 +161,27 @@ The paper lists Pan-STARRS positions on 3 nights; our 14 include its first and l
 | 1. Blind search, method given | isolated Claude session | 26 min | $2.07 |
 | 2. Blind search, no method | isolated Claude session | 77 min | $2.84 |
 | 3. Archive recovery | isolated Claude session | 31 min | $1.70 |
+| Prepare whole-detector data | Claude Code with the author | 31 min | — |
+| 4. Whole detector, no method | isolated Claude session | 3 h 15 min | $7.92 |
 
 **From no method to an archive-confirmed orbit, the AI took 1 h 48 min** (steps 2 + 3), about $4.5.
 
 These times cannot be compared directly with Koblischke's "under five hours": his Claude also decided where in the sky to look, while we gave ours three small patches that contain the object. It is also not stated whether his five hours include the archive work.
 
-## 7. How we kept the AI from seeing the answer
+## 8. How we kept the AI from seeing the answer
 
 - Every blind run was a new session with no memory, launched with `claude -p --safe-mode` and a sandbox that could not read this repository, other projects, past conversations or temporary files.
-- Steps 1 and 2 had no network. Step 3 could reach only `catalogs.mast.stsci.edu` and `ps1images.stsci.edu`; we tested that JPL and the Minor Planet Center were blocked.
+- Steps 1, 2 and 4 had no network. Step 3 could reach only `catalogs.mast.stsci.edu` and `ps1images.stsci.edu`; we tested that JPL and the Minor Planet Center were blocked.
 - The cutout centres were shifted at random, and the task said there might be nothing there.
 - Opus 5.5's training data ends in June 2026, before the object was announced.
-- Afterwards we read every command each session ran (22, 37 and 26 commands). No session read anything beyond its own files and the allowed sites. None of the sessions mentioned TNO-2, 2010 WD81 or Koblischke, and each wrote that it did not recognise the object.
+- Before step 4 we moved all earlier blind results and temporary files out of the session's folder, so that it held only the task, the images, the frame table and the star list.
+- Afterwards we read every command each session ran (22, 37, 26 and 124 commands). No session read anything beyond its own files and the allowed sites. None of the sessions mentioned TNO-2, 2010 WD81 or Koblischke (nor, in step 4, any other known object), and each wrote that it did not recognise the objects.
 
-## 8. What this does not show
+## 9. What this does not show
 
-- **We chose the sky patches.** All three patches (about 1.1° across each) contain the object. The AI did not decide where to look.
+- **We chose where to look.** The patches of steps 1–3 (about 1.1° across each) contain the object. For step 4 we chose the detector with the most known bright objects. The AI never decided where to look.
+- **Step 4 found nothing new.** This sky was already searched by MIT. It shows that the search is complete and clean to V ≈ 21.5 on one detector, not that it finds new objects.
+- **One detector.** Detectors with more scattered light, fewer stars or slower objects may behave differently.
 - **The AI did not invent shift-and-stack.** The method is decades old and very likely in its training data. What it showed is that, without hints, it chose and built a working version, and caught its own mistake.
 - **Each step was run once.** We do not know how much the times would vary.
 - **Hints remained in the task:** star catalogues, TESS geometry, and the phrase "slowly moving objects".
@@ -135,10 +189,13 @@ These times cannot be compared directly with Koblischke's "under five hours": hi
 - **Extra nights:** we do not yet know why we find 11 more Pan-STARRS nights than the paper lists.
 - ZTF, Subaru and the other archives used in the original work were not tried.
 
-## 9. Next
+## 10. What finding new objects would take
 
-1. Let the AI choose where in the sky to look.
-2. Search whole TESS detectors (about 110 times the area of a patch) and see what else it finds.
+Step 4 is the last step of this reproduction. To find objects that are not yet known, a search would have to go where MIT did not look:
+
+- **Slow movers beyond about 150 au.** These move less than one pixel a day. The AI's pipeline found only about 25% of injected objects this slow, because its per-pixel drift removal also removes part of their light. The method would have to change first.
+- **More sky.** One detector took 3 h 15 min at full load on a 16-core Mac. A sector has 16 detectors, and there are about 100 sectors. The images are already on AWS, so the search could run there instead of being downloaded.
+- **Letting the AI choose the field**, which none of our steps tested.
 
 ## Independent review and corrections
 
@@ -150,46 +207,20 @@ After the runs, OpenAI Codex reviewed the archive recovery and orbit fit: [codex
 
 None of this changes the conclusions: the object recovered is TESS TNO-2, and the orbit agrees with the MIT paper. The AI's first-pass results are kept unchanged in `l2/results/` (and in the [`tno2`](../tno2/) folder), so that the reported times stay accurate; corrected outputs are in `l2/results_v2/`.
 
-## L3: blind search of a whole TESS CCD
-
-**Goal.** Measure how many known objects an isolated AI session finds when it searches an entire TESS CCD with no method and no hint, how many it misses, how many false objects it reports, and how long it takes on one Mac. This is the step before searching where the MIT survey did not look (for example objects beyond 150 au, which move less than one pixel per day).
-
-**Field.** Sector 19, camera 1, CCD 4 (about 12° × 12°, 2019 Nov 28 – Dec 23), 1155 thirty-minute images. Among the sectors with 30-minute images (1–26), it has the most known trans-Neptunian objects bright enough for TESS (V < 21.5) in the JPL list: (84922) 2003 VS2, (19521) Chaos, TESS TNO-2 (2010 WD81) and 2018 RW137. The three patches of steps 1–3 were cut from this CCD.
-
-**Data.** Images are streamed from the public MAST bucket on AWS, cropped to the 2048 × 2048 science pixels and stored as one 19 GB array; the downloaded files are deleted. Download time: about 13 minutes. Gaia DR3 stars to G = 17 are provided as a star list.
-
-**Blind run.** Same isolation as steps 1–2 (fresh Claude Opus 5.5 session, no network, no access to this repository). Task text: [l3/TASK.md](l3/TASK.md). The list of known objects on the CCD is the answer key and is kept out of the session's folder.
-
-**Scoring.** Each reported object is matched to the JPL list and the MIT paper. We report found, missed (with their brightness and motion) and false, plus the wall-clock time and cost.
-
-**Result (first pass, 2026-12-21).** The session ran for 3 h 15 min (17:41–20:56) and cost $7.92. It reported three objects as real and one as possible. All four are known objects; it reported no false object.
-
-| AI label | Significance | AI distance (if bound, prograde) | Known object | V | True distance |
-| --- | --- | --- | --- | --- | --- |
-| A | 37σ | 33–42 au | (84922) 2003 VS2 | 19.6 | 36.7 au |
-| B | 15σ | 38–48 au | (19521) Chaos | 20.8 | 41.3 au |
-| C | 12σ | 54–64 au | TESS TNO-2 (2010 WD81) | 21.2 | 57.8 au |
-| p1 (possible) | 7.5σ | – | 2018 RW137 | 21.4 | 34.2 au |
-
-Missed: (143991) 2003 YO179 (V 21.6) lies in the scattered-light corner that the session excluded; 2003 UP292 (V 21.8) is at the CCD edge and below the session's measured 50% limit (V ≈ 21.5). The two objects at V ≈ 22.3 are beyond reach. The session's own completeness test (400 injected fakes) gives about 77% for bright objects and 50% at V ≈ 21.5. Its null tests (sign-flipped and prograde searches) gave zero detections above its threshold.
-
-The session found its own mistakes and fixed them: it restarted the search after the first maps showed stripes and too many peaks, and it found that the noise was 1.55 times the formal value and rescaled it. Files: [report](l3/results/report.md), [log](l3/results/log.md), [objects](l3/results/objects.csv), [candidates](l3/results/candidates.csv), [code](l3/src), [answer key](l3/answer_key.csv).
-
-The Mac's CPU ran at about 88 °C on average (peaks up to 107 °C), with fans at about 3,500 rpm, for over three hours. Heavy runs like this will move off the Mac.
-
 ## Files
 
 | What | Where |
 | --- | --- |
-| Task given to each blind session | [step 1](l1/a/TASK.md) ([method](l1/a/METHOD.md)), [step 2](l1/c/TASK.md), [step 3](l2/TASK.md), [L3](l3/TASK.md) |
-| Each session's own report and log | [step 1](l1/a/results/report.md), [step 2](l1/c/results/report.md), [step 3](l2/results/report.md), [L3](l3/results/report.md) |
-| Code written by the AI | `l1/a/src`, `l1/c/src`, `l2/src` |
+| Task given to each blind session | [step 1](l1/a/TASK.md) ([method](l1/a/METHOD.md)), [step 2](l1/c/TASK.md), [step 3](l2/TASK.md), [step 4](l3/TASK.md) |
+| Each session's own report and log | [step 1](l1/a/results/report.md), [step 2](l1/c/results/report.md), [step 3](l2/results/report.md), [step 4](l3/results/report.md) |
+| Code written by the AI | `l1/a/src`, `l1/c/src`, `l2/src`, `l3/src` |
+| Step 4: objects, all 1389 candidates, answer key | [objects.csv](l3/results/objects.csv), [candidates.csv](l3/results/candidates.csv), [answer_key.csv](l3/answer_key.csv) |
 | Every Pan-STARRS detection | [detections.csv](l2/results/detections.csv) (first pass), [with corrected IDs](l2/results_v2/detections_ids_fixed.csv) |
-| Our scripts (data, step 0, isolation, figures) | `src` |
+| Our scripts (data, step 0, isolation, figures) | `src` (step 4: `l3_pick.py`, `l3_fetch.py`, `l3_frames.py`, `l3_gaia.py`, `l3_key.py`, `l3_fig.py`, `run_blind_l3.sh`) |
 | Working notes and measured times | [notes](notes/README.md), [times](notes/用时.md) |
 | AI mistakes and human interventions | [ai-logs](../ai-logs/) |
 
-Image data is not stored in the repository; `src/make_blind.py` downloads it again from MAST.
+Image data is not stored in the repository; `src/make_blind.py` (steps 1–3) and `src/l3_fetch.py` (step 4) download it again from MAST.
 
 ## Data and credits
 
