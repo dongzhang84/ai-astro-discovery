@@ -150,6 +150,18 @@ After the runs, OpenAI Codex reviewed the archive recovery and orbit fit: [codex
 
 None of this changes the conclusions: the object recovered is TESS TNO-2, and the orbit agrees with the MIT paper. The AI's first-pass results are kept unchanged in `l2/results/` (and in the [`tno2`](../tno2/) folder), so that the reported times stay accurate; corrected outputs are in `l2/results_v2/`.
 
+## L3: blind search of a whole TESS CCD (in progress)
+
+**Goal.** Measure how many known objects an isolated AI session finds when it searches an entire TESS CCD with no method and no hint, how many it misses, how many false objects it reports, and how long it takes on one Mac. This is the step before searching where the MIT survey did not look (for example objects beyond 150 au, which move less than one pixel per day).
+
+**Field.** Sector 19, camera 1, CCD 4 (about 12° × 12°, 2019 Nov 28 – Dec 23), 1155 thirty-minute images. Among the sectors with 30-minute images (1–26), it has the most known trans-Neptunian objects bright enough for TESS (V < 21.5) in the JPL list: (84922) 2003 VS2, (19521) Chaos, TESS TNO-2 (2010 WD81) and 2018 RW137. The three patches of steps 1–3 were cut from this CCD.
+
+**Data.** Images are streamed from the public MAST bucket on AWS, cropped to the 2048 × 2048 science pixels and stored as one 19 GB array; the downloaded files are deleted. Download time: about 13 minutes. Gaia DR3 stars to G = 17 are provided as a star list.
+
+**Blind run.** Same isolation as steps 1–2 (fresh Claude Opus 5.5 session, no network, no access to this repository). Task text: [l3/TASK.md](l3/TASK.md). The list of known objects on the CCD is the answer key and is kept out of the session's folder.
+
+**Scoring.** Each reported object is matched to the JPL list and the MIT paper. We report found, missed (with their brightness and motion) and false, plus the wall-clock time and cost.
+
 ## Files
 
 | What | Where |
