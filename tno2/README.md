@@ -138,6 +138,10 @@ These times cannot be compared directly with Koblischke's "under five hours": hi
 1. Let the AI choose where in the sky to look.
 2. Search whole TESS detectors (about 110 times the area of a patch) and see what else it finds.
 
+## Independent review
+
+After the runs, OpenAI Codex reviewed the archive recovery and orbit fit: [codex_review.md](notes/codex_review.md). It found a few minor errors: the 25 Pan-STARRS detection IDs lost their last digits when read as floating-point numbers, the search stage used an approximate orbit propagator, and the ±0.009 au error on the semi-major axis is a formal error that likely understates the true uncertainty. None of these affects the conclusions: the object recovered is TESS TNO-2, and the orbit agrees with the MIT paper. We have left the AI's first-pass results unchanged, so that the reported times stay accurate.
+
 ## Files
 
 | What | Where |
