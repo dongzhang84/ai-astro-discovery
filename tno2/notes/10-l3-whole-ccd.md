@@ -27,7 +27,7 @@ Problems during preparation:
 - The download stopped on frames without sky coordinates; it now flags them instead.
 - The ESA Gaia service returned 503 errors, and one large VizieR request was too slow, so the star list was split into tiles.
 - One table-parsing error had to be fixed.
-- The clean folder still held earlier blind results, which contain the answer for TNO-2. These, and the old sessions' temporary outputs, were moved into `tno2-archived/data/blind/archive_tno2-blind/`, which is not in git.
+- The clean folder still held earlier blind results, which contain the answer for TNO-2. These, and the old sessions' temporary outputs, were moved into `tno2/archived/data/blind/archive_tno2-blind/`, which is not in git.
 
 ## The run (17:41:21–20:56:19, 3 h 14 min 58 s, $7.92, 125 turns, 124 tool calls)
 

@@ -205,7 +205,7 @@ After the runs, OpenAI Codex reviewed the archive recovery and orbit fit: [codex
 2. **The search used an approximate orbit propagator** (2.4″ off in 2010). Rerun with the N-body propagator, it finds the same 25 detections on the same 14 nights, the 104 control tracks still link at most 3 nights, and no detection near the orbit was missed.
 3. **The ±0.009 au error on a was too optimistic.** The Pan-STARRS data alone support about ±0.01 au, but the result depends on the TESS positions, which carry a systematic error. The corrected value is a = 62.64 ± 0.04 au.
 
-None of this changes the conclusions: the object recovered is TESS TNO-2, and the orbit agrees with the MIT paper. The AI's first-pass results are kept unchanged in `l2/results/` (and in the [`tno2-archived`](../tno2-archived/) folder, the version first published), so that the reported times stay accurate; corrected outputs are in `l2/results_v2/`.
+None of this changes the conclusions: the object recovered is TESS TNO-2, and the orbit agrees with the MIT paper. The AI's first-pass results are kept unchanged in `l2/results/` (and in [`archived/`](archived/), the version first published), so that the reported times stay accurate; corrected outputs are in `l2/results_v2/`.
 
 ## Files
 
