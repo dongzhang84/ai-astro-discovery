@@ -11,8 +11,11 @@ import numpy as np, pandas as pd, matplotlib; matplotlib.use('Agg'); import matp
 from astropy.table import Table
 sys.path.insert(0, 'src/lib'); import p2
 J2017_5 = 2457936.875
+import os
 c = pd.read_csv('data/bh_two_body_orbit.csv'); S = c[c.refute_reason == 'eclipsing']
-fig, axs = plt.subplots(len(S), 1, figsize=(7, 2.3 * len(S))); out = []
+missing = [int(s) for s in S.source_id if not os.path.exists(f'data/p3/{int(s)}/EPOCH_PHOTOMETRY.xml')]
+S = S[~S.source_id.isin(missing)]
+fig, axs = plt.subplots(len(S), 1, figsize=(7, 2.3 * len(S)), squeeze=False); axs = axs[:, 0]; out = [f'缺测光数据：{missing}'] if missing else []
 def mphase(nu, e):   # 真近点角 → 平近点角相位 [0,1)
     E = 2 * np.arctan2(np.sqrt(1 - e) * np.sin(nu / 2), np.sqrt(1 + e) * np.cos(nu / 2)); return ((E - e * np.sin(E)) / (2 * np.pi)) % 1
 for ax, (_, r) in zip(axs, S.iterrows()):
@@ -24,7 +27,7 @@ for ax, (_, r) in zip(axs, S.iterrows()):
     d = np.min([np.abs((ph - x + 0.5) % 1 - 0.5) for x in conj], axis=0)
     med = np.median(g); sig = 1.4826 * np.median(np.abs(g - med)); faint = g > med + 5 * sig
     inw = d < 0.02; depth = np.median(g[inw]) - np.median(g[~inw]) if inw.sum() else np.nan
-    out.append(f'{sid}（{r.solution_type}，P={r.period:.1f} 天，i={r.inclination:.1f}°）：N={len(g)}，散布 {sig * 1000:.1f} mmag；'
+    out.append(f'{sid}（{r.solution_type}，P={r.period:.1f} 天，i={r.inclination:.1f}°，ω={r.arg_periastron:.0f}°）：N={len(g)}，散布 {sig * 1000:.1f} mmag；'
                f'暗点（>5σ）{faint.sum()} 个，离最近合的相位 {np.array2string(np.sort(d[faint]), precision=3)}；'
                f'合 ±0.02 内 {inw.sum()} 点，中位星等差 {depth * 1000:+.1f} mmag；最暗点比中位数暗 {(g.max() - med) * 1000:.0f} mmag')
     ax.plot(ph, g, 'k.', ms=3); [ax.axvline(x, color='r', lw=0.8) for x in conj]; ax.invert_yaxis()
