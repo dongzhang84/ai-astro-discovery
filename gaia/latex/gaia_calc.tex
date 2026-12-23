@@ -6,6 +6,7 @@
 \usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{longtable}
 \usepackage{xurl}
 \usepackage[authoryear,round]{natbib}
 \setcitestyle{aysep={}}
@@ -519,6 +520,7 @@ BH26 & $27.16\pm1.10$ & $27.23\pm1.09$ & 28.25 & 27.80\\
 
 %======================================================================
 \section{Phase 3：官方的不确定和被否定候选}\label{sec:p3}
+\sloppy
 %======================================================================
 
 验收标准（proposal）：能说清每类判断的依据，比较不同拟合方法的结果。2026-12-23 凌晨由 AI 自己定计划（\sid{gaia\/README.md}）。126 个候选里，26 个可靠，29 个不确定，71 个被否定。否定理由：自助法不通过 41，和视向速度不符 16，食双星 5，扫描角信号过大 3，没有天体测量信号 3，偏心率过大 1，文献已否定 1，伴星发光 1。
@@ -608,11 +610,11 @@ BH26 & $27.16\pm1.10$ & $27.23\pm1.09$ & 28.25 & 27.80\\
 
 上面视向速度、食双星、无天体测量信号、伴星发光、扫描角、偏心率这几类检验用的是发表的轨道参数。为了做到完全独立，对这些类的 29 个源用自己的流程只从逐次数据拟合轨道（\sid{src\/27\_p3\_own\_orbits.py}），再把检验原样重跑一遍（各脚本加 \sid{--own}，输出带 \sid{\_own} 后缀）。
 
-\paragraph{数据来源。} DataLink 今天上午几乎不可用（两个半小时下到不到 10 个文件）。改从 Gaia DR4 批量下载库（CDN 上的 VOParquet）取：逐次天体测量用 G$<16$ 的 Golden Sample 子集，NSS 标记和 RVS 逐次视向速度用全量文件。文件按 HEALPix 嵌套四叉树分区（目录 \sid{region=<底面十六进制><各级四进制数字>}，source\_id 右移 35 位是 12 级像素号）；在分区内按文件尾的 source\_id 范围二分查找，只读含目标源的行组（\sid{src\/28\_p3\_bulk\_fetch.py}）。全部 29 个源 4 分钟取完。和 DataLink 已下到的同一源逐行比较，内容相同。29 个里只有 1696612313573183744（G=16.1，扫描角否定）不在 Golden Sample 里，没有拟合。
+\paragraph{数据来源。} DataLink 今天上午几乎不可用（两个半小时下到不到 10 个文件）。改从 Gaia DR4 批量下载库（CDN 上的 VOParquet）取：逐次天体测量用 G$<16$ 的 Golden Sample 子集，NSS 标记和 RVS 逐次视向速度用全量文件。文件按 HEALPix 嵌套四叉树分区（目录 \sid{region=<底面十六进制><各级四进制数字>}，source\_id 右移 35 位是 12 级像素号）；在分区内按文件尾的 source\_id 范围二分查找，只读含目标源的行组（\sid{src\/28\_p3\_bulk\_fetch.py}）。28 个源 4 分钟取完。和 DataLink 已下到的同一源逐行比较，内容相同。剩下的 1696612313573183744（G=16.1，扫描角否定）不在 Golden Sample 里，13:31 由 DataLink 慢速重试下到，随后补拟合。
 
 \paragraph{拟合方法。} 天体测量解：NSS 标记只用来挑过境；周期网格 10 天到 3 倍跨度对数 3000 点（自助法用的 300 点对 20 天以下的周期太粗），$e$、$M_0$ 粗网格；每个格点对 5 个天体测量参数和 4 个 Thiele--Innes 常数线性最小二乘；再对 $(P,e,M_0)$ 做 Nelder--Mead，线性参数每步重解。由 Thiele--Innes 求 $a_0$、$i$、$\omega$、$\Omega$；视差用拟合值。纯天体测量轨道 $\omega$、$\Omega$ 同加 $180^\circ$ 不可分，所以视向速度检验改为看 $|s|$ 是否为 1。SB1 解：只用 RVS 逐次视向速度做同样的网格加优化。验证：BH22 的天体测量拟合和官方 NSS 解的 $P$、$e$、$\omega$、$i$、$a_0$、$\varpi$ 一致到第四位；BH3 的 RVS 视向速度单独拟合，$\omega=74.5^\circ$、$K=57.6$ km/s（候选表 $78.1^\circ$、55.9，周期只有 17 次视向速度定不准）。
 
-\paragraph{轨道和发表值比较}（\sid{src\/29\_p3\_own\_vs\_official.py}，\sid{results\/p3\/own\_vs\_official.txt}）。28 个里 26 个周期在发表误差 $3\sigma$ 内；$\omega$ 常差 $180^\circ$（上面说的模糊）。三个特殊的：
+\paragraph{轨道和发表值比较}（\sid{src\/29\_p3\_own\_vs\_official.py}，\sid{results\/p3\/own\_vs\_official.txt}）。29 个里 27 个周期在发表误差 $3\sigma$ 内；$\omega$ 常差 $180^\circ$（上面说的模糊）。三个特殊的：
 \begin{itemize}
 \item 2154197991850898048（视向速度否定）：我们得 $P=4527$ 天、$e=0.99$，发表 $P=32.0$ 天、$e=0.63$。在我们的模型里，我们的解 $\chi^2=84.8$，发表轨道处 92.8，单星 475.9。只靠天体测量，这个源有两个差不多好的解。
 \item 2598065441503476992（视向速度否定）：周期一致，但 $e$ 跑到上限 0.99（发表 0.74），$\chi^2$ 32.1 对 32.5，偏心率定不住。
@@ -629,7 +631,7 @@ BH26 & $27.16\pm1.10$ & $27.23\pm1.09$ & 28.25 & 27.80\\
 和视向速度不符（逐次相位） & 16 & 16/16 & 16/16（$|s|$ 在 0.00--0.15）\\
 和视向速度不符（汇总振幅） & 16 & 13/16 & 14/16\\
 食双星 & 5 & 4 明确，1 相容 & 同左\\
-扫描角信号过大 & 3 & 3/3 & 2/2（1 个无数据）\\
+扫描角信号过大 & 3 & 3/3 & 3/3\\
 没有天体测量信号 & 3 & 3/3 & 3/3（预测比上限大 72--103 倍）\\
 偏心率过大 & 1 & 1/1 & 1/1（$e=0.99$，在上限，定得不准）\\
 伴星发光 & 1 & 0.53 & 0.53\\
@@ -641,7 +643,7 @@ BH26 & $27.16\pm1.10$ & $27.23\pm1.09$ & 28.25 & 27.80\\
 \subsection{Phase 3 的判断}\label{sec:p3-verdict}
 
 \begin{center}\small
-\begin{tabular}{lrll}
+\begin{tabular}{p{2.6cm}rp{5.2cm}p{5.2cm}}
 \toprule
 官方判断 & 个数 & 我们的检验 & 结果\\
 \midrule
@@ -665,18 +667,20 @@ BH26 & $27.16\pm1.10$ & $27.23\pm1.09$ & 28.25 & 27.80\\
 \end{itemize}
 判断：Phase 3 按验收标准（能说清每类判断的依据，比较不同拟合方法的结果）通过，在 proposal 里打勾。
 
+\fussy
 %======================================================================
 \appendix
 \section{程序和数据}\label{app:code}
 %======================================================================
 
-程序在 \sid{gaia/src/} 下，在 \sid{gaia/} 目录中运行。数据清单见 \sid{gaia/DATA.md}，结果表在 \sid{gaia/results/}，用时在 \sid{gaia/notes/用时.md}。
+{\sloppy 程序在 \sid{gaia/src/} 下，在 \sid{gaia/} 目录中运行。数据清单见 \sid{gaia/DATA.md}，结果表在 \sid{gaia/results/}，用时在 \sid{gaia/notes/用时.md}。\par}
 
-\begin{center}\small
-\begin{tabular}{p{0.3\textwidth}p{0.62\textwidth}}
+{\small
+\begin{longtable}{p{0.3\textwidth}p{0.62\textwidth}}
 \toprule
 脚本 & 内容\\
 \midrule
+\endhead
 \sid{01\_bh\_table.py} & 下载 \sid{bh\_two\_body\_orbit} 全表和字段说明，按判定和解类型计数，统计否定原因，与 \Mazeh{} 表 1 逐行比较（第 \ref{sec:p0-1} 节）。只用标准库和 \sid{curl}、\sid{pdftotext}，约 10 秒\\
 \sid{02\_tools\_check.py} & 匿名下载 BH3 的 \sid{EPOCH\_ASTROMETRY}、\sid{EPOCH\_FLAGS\_NSS} 到临时目录；用 nsstools 按过境合并；交给 kepmodel 试拟合；写出 Octofitter 格式的文件（第 \ref{sec:p0-2} 节）。约 1 分钟，主要是下载\\
 \sid{02\_octofitter\_check.jl} & 读入 \sid{02\_tools\_check.py} 写出的 Octofitter 格式文件，建 \sid{GaiaDR4AstromObs}（第 \ref{sec:p0-2} 节）。用 \sid{julia --project=julia} 运行，约 4 秒\\
@@ -712,8 +716,8 @@ BH26 & $27.16\pm1.10$ & $27.23\pm1.09$ & 28.25 & 27.80\\
 \sid{28\_p3\_bulk\_fetch.py} & 从批量下载库只读个别源的行组\\
 \sid{29\_p3\_own\_vs\_official.py} & 自己的轨道和发表值比较\\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}
+}
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

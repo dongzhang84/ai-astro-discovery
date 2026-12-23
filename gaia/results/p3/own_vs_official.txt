@@ -1,4 +1,4 @@
-P 在 3σ 内一致：26/28
+P 在 3σ 内一致：27/29
 
           source_id                             理由              类型   P自己   P官方        P差σ     e自己     e官方   a0自己   a0官方   i自己   i官方    ω自己   ω官方   K自己   K官方   P一致
 2008435215663552640                      eclipsing         Orbital 178.1 178.1    0.05502  0.2802  0.2786 0.2248 0.2248 86.95 87.01   26.4 26.14   NaN   NaN  True
@@ -28,4 +28,5 @@ P 在 3σ 内一致：26/28
 5329670139338426752          no astrometric signal             SB1  1946  1947   -0.02673  0.2221   0.221    NaN    NaN   NaN   NaN  19.95 20.29 69.12 69.12  True
 5885805285333049856          no astrometric signal             SB1  2226  2226 -6.595e-06  0.1202  0.1202    NaN    NaN   NaN   NaN  21.07 21.07 69.87 69.87  True
 1625869323125093888    too large scan angle signal         Orbital 90.69  90.7   -0.03789   0.206  0.2061 0.5442 0.5478 56.61 56.85  80.77 260.5   NaN   NaN  True
+1696612313573183744    too large scan angle signal         Orbital  91.8 91.78    0.04686   0.459  0.4586 0.6127 0.6112 67.33  67.6  59.29 238.6   NaN   NaN  True
 3026648717467471872    too large scan angle signal         Orbital 89.83 89.86    -0.2145  0.1372  0.1419 0.3445 0.3437 117.3 117.4  247.5 68.32   NaN   NaN  True

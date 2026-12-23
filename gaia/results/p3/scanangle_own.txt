@@ -1,15 +1,16 @@
-有天体测量解的候选 23 个，spurious_signal 有值 22 个
+有天体测量解的候选 24 个，spurious_signal 有值 23 个
 混淆矩阵（行：官方以“扫描角信号过大”否定，列：规则 ampl35/err>5 且 P<1 年）：
 规则     False  True  All
 官方                     
 False     17     4   21
-True       0     2    2
-All       17     6   23
+True       0     3    3
+All       17     7   24
 
 规则或官方为真、或 ampl35/err>5 的源：
           source_id solution_type      period  astro_scanangle_ampl35_over_error  confidence_level               refute_reason    官方    规则
 1625869323125093888       Orbital   90.692102                          16.872635                 3 too large scan angle signal  True  True
 1638362558356168832       Orbital   90.108835                          14.825537                 3        inconsistent with RV False  True
+1696612313573183744       Orbital   91.797770                          11.222690                 3 too large scan angle signal  True  True
 2154197991850898048       Orbital 4527.020930                           7.185340                 3        inconsistent with RV False False
 4767114601334275328       Orbital   31.958495                           6.458506                 3        inconsistent with RV False  True
 5480537187783842688       Orbital   93.854733                           5.910187                 3        inconsistent with RV False  True
