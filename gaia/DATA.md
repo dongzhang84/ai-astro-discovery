@@ -21,4 +21,30 @@ Gaia 档案 TAP 地址：`https://gea.esac.esa.int/tap-server/tap/sync`（同步
 
 Phase 1 的采样结果（`data/large/`，不进 git，重跑脚本可得）：`05_bh3_chain.npz`（emcee 10 万个样本和推导量，25 MB，`src/05_bh3_fit.py`）、`06_bh3_octofitter_chain.csv` 和 `06_bh3_octofitter_chain_full.csv`（Octofitter 2000 个样本，`src/06_bh3_octofitter.jl`）。
 
-待补：BH3 的地面视向速度（Gaia Collaboration, Mazeh et al. (2026) 改进解用到的：Gaia Collaboration, Panuzzo et al. (2024) 和 Vanden Broeck et al. (2026)）。
+BH3 的地面视向速度（2026-12-23 补，进 git）：`data/bh3/ground_rv/bh3_ground_rv.csv`（5 点：Gaia Collaboration, Panuzzo et al. (2024) 表 C.1 的 4 点，Vanden Broeck et al. (2026) 的 1 点，照原文抄）；`bh3_ground_rv_v2.csv`（Vanden Broeck 那一点做了质心改正，理由见工作文档 3.10 节）。
+
+## Phase 2（2026-12-23，进 git）
+
+| 文件 | 内容 | 来源 | 怎么下载 | 大小 |
+| --- | --- | --- | --- | --- |
+| `data/p2/<名>/EPOCH_ASTROMETRY.xml`、`EPOCH_FLAGS_NSS.xml`、`EPOCH_PARAMETERS_RVS_SINGLE.xml` | BH1、BH2、BH12、BH26、BH22、BH6 的逐次数据（有视向速度的才有 RVS 文件） | DataLink | `src/10_p2_download.py` | 共约 1 MB |
+| `data/p2/<名>/answer/nss_two_body_orbit.csv`、`gaia_source.csv` | 官方 NSS 解（答案，拟合不读）和源参数 | TAP，选列（`SELECT *` 今晚常失败） | 同上 | — |
+| `data/p2/BH3` | 指向 `../bh3` 的链接 | — | — | — |
+
+Phase 2 的采样结果在 `data/large/p2_*_chain.csv.gz`（不进 git，`src/11_p2_fit.py` 重跑可得）。
+
+## Phase 3（2026-12-23）
+
+| 文件 | 内容 | 来源 | 怎么下载 | 大小 |
+| --- | --- | --- | --- | --- |
+| `data/p3/<source_id>/EPOCH_ASTROMETRY.xml`、`EPOCH_FLAGS_NSS.xml`（不进 git） | 41 个自助法否定源和 18 个可靠 Orbital 源的逐次天体测量和 NSS 标记；另有 3 个“无天体测量信号”和 1 个“伴星发光”源的逐次天体测量 | DataLink | `src/13_p3_download.py`、`src/21_p3_dl_other.py` | 共约 8 MB |
+| `data/p3/<source_id>/EPOCH_PARAMETERS_RVS_SINGLE.xml`（不进 git） | 16 个“和视向速度不符”源和 18 个可靠 Orbital 源的 RVS 逐次视向速度（DataLink 不稳，部分没下到） | DataLink | `src/18_p3_rv_download.py`（重跑补下） | — |
+| `data/p3/<source_id>/EPOCH_PHOTOMETRY.xml`（不进 git） | 5 个食双星的逐次测光 | DataLink | `src/21_p3_dl_other.py` | — |
+| `data/p3/answer/spurious_signal.csv` | 126 个候选的扫描角假信号统计量 | `gaiadr4.spurious_signal` | TAP，选列，`WHERE source_id IN (...)` | 13 KB |
+| `data/p3/answer/all_source_rvs.csv` | 126 个候选的 RVS 汇总量（振幅、散布、误差） | `gaiadr4.all_source_rvs` | 同上 | — |
+| `data/p3/answer/vari_classifier_result.csv`、`vari_eclipsing_binary.csv` | 变星分类和食双星表（126 个里只有 80 个、1 个有记录） | `gaiadr4.vari_*` | 同上 | — |
+| `data/p3/answer/gaia_source_astro.csv` | 126 个候选的 RUWE、额外噪声、视差、星等 | `gaiadr4.gaia_source` | 同上 | — |
+
+`data/p3/<source_id>/` 下的原始 XML 不进 git：VOTable 里 base64 编码的数组被 GitHub 推送保护误判为 Dropbox 令牌，推送被拒。`data/p3/answer/` 的 CSV 进 git。
+
+DataLink 服务器 2026-12-23 上午反复断开连接（curl 直连也一样），TAP 正常；下载脚本都会跳过已有文件，重跑即可补下。

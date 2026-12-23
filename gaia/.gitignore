@@ -1,0 +1,3 @@
+
+# Phase 3 原始逐次数据（VOTable 里的 base64 数组会被 GitHub 密钥扫描误报；按 DATA.md 重新下载）
+data/p3/[0-9]*/
