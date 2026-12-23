@@ -15,8 +15,12 @@ TAP = 'https://gea.esac.esa.int/tap-server/tap/sync'
 cand = pd.read_csv('data/bh_two_body_orbit.csv')
 
 def tap(q, path):
+    if os.path.exists(path) and os.path.getsize(path) > 50:
+        print(f'  {path} 已有，跳过'); return
     r = subprocess.run(['curl', '-sS', '-f', '-m', '300', TAP, '--data-urlencode', 'REQUEST=doQuery', '--data-urlencode', 'LANG=ADQL',
-                        '--data-urlencode', 'FORMAT=csv', '--data-urlencode', f'QUERY={q}'], capture_output=True, text=True, check=True)
+                        '--data-urlencode', 'FORMAT=csv', '--data-urlencode', f'QUERY={q}'], capture_output=True, text=True)
+    if r.returncode != 0:
+        print(f'  {path}：TAP 失败（curl {r.returncode}），之后重跑补上', flush=True); return
     open(path, 'w').write(r.stdout); print(f'  {path}: {r.stdout.count(chr(10)) - 1} 行', flush=True)
 
 for name in NAMES:
@@ -38,5 +42,11 @@ for name in NAMES:
             names = z.namelist(); assert len(names) == 1, names
             open(f'{out}/{rt}.xml', 'wb').write(z.read(names[0]))
         os.remove(zpath); print(f'  {rt}：{time.time() - t0:.0f} 秒', flush=True)
-    tap(f'SELECT * FROM gaiadr4.gaia_source WHERE source_id = {sid}', f'{out}/gaia_source.csv')
-    tap(f'SELECT * FROM gaiadr4.nss_two_body_orbit WHERE source_id = {sid}', f'{out}/answer/nss_two_body_orbit.csv')
+    # 2026-12-23 凌晨档案不稳定，SELECT * 查 gaia_source 反复失败（HTTP 错误），只取需要的列
+    tap(f'SELECT source_id, ra, dec, parallax, parallax_error, pmra, pmdec, phot_g_mean_mag, bp_rp, ruwe, tentative_parallax_bias '
+        f'FROM gaiadr4.gaia_source WHERE source_id = {sid}', f'{out}/gaia_source.csv')
+    cols = ('solution_id, source_id, solution_type, parallax, parallax_error, pmra, pmra_error, pmdec, pmdec_error, period, period_error, '
+            't_periastron, t_periastron_error, eccentricity, eccentricity_error, inclination, inclination_error, arg_periastron, arg_periastron_error, '
+            'pos_ascending_node, pos_ascending_node_error, semi_major_axis, semi_major_axis_error, center_of_mass_velocity, center_of_mass_velocity_error, '
+            'semi_amplitude_primary, semi_amplitude_primary_error, astrometric_jitter, rv_n_good_obs_primary, astrometric_n_good_obs_al, significance')
+    tap(f'SELECT {cols} FROM gaiadr4.nss_two_body_orbit WHERE source_id = {sid}', f'{out}/answer/nss_two_body_orbit.csv')

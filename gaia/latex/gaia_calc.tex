@@ -372,12 +372,49 @@ $M_2$（$M_1=0.81\pm0.05$） & $\Msun$ & $33.96\pm0.56$ & $31.11\pm0.61$ & $+3.4
 
 第 \ref{sec:p1-1} 节和程序里把参考历元写成“J2017.5（JD 2457936.0）”，这是错的：J2017.5 是 JD $2451545.0+17.5\times365.25=2457936.875$。拟合本身不受影响，参考历元只是计时零点：$M_0$ 是在 JD 2457936.0 的值，自行和位置也以它为零点，自洽。受影响的只有第 \ref{sec:p1-cmp} 节近心点时刻的比较：我们的 $242.1\pm0.9$ 天是相对 JD 2457936.0 的，换成相对 J2017.5 是 $241.25\pm0.85$ 天，官方是 $241.44\pm0.90$ 天，差 $-0.15\sigma$（原写 $+0.55\sigma$）。原文保留不改。DR4 的 \sid{t\_periastron} 相对 J2017.5，这一点 \citet{Sahlmann2026} 的参数表里有写，档案的列说明没有写，3.7 节第 3 项据此关闭。
 
-\subsection{未决问题（留给作者）}\label{sec:p1-open}
+\subsection{补充：加地面视向速度}\label{sec:p1-ground}
+
+为了和 \Mazeh{} 表 1 比，找了公开的地面视向速度（\sid{data\/bh3\/ground\_rv\/}）：Gaia Collaboration, Panuzzo et al.\ (\citeyear{GaiaPanuzzo2024}) 表 C.1 的 4 次（UVES 2020，HERMES 和 SOPHIE 2023），\citet{VandenBroeck2026} 第 2 节的 1 次（UVES 2024，三次曝光平均）。表 1 的改进解用的就是这两篇的数据，但不知道他们用了哪些点。\sid{src\/08\_bh3\_fit\_ground.py} 在第 \ref{sec:p1-2} 节的模型上加这 5 个点，两种零点处理：A 和 Gaia RVS 共用零点；B 地面另加一个零点差。都和 RVS 共用一个抖动项。
+
+\paragraph{第一遍。} 两种模型的视向速度抖动都被推到约 5 km/s。残差图（\sid{results\/figs\/08\_bh3\_ground\_rv.png}）显示问题全在 Vanden Broeck 的那一点：偏离轨道 $-21$ km/s，其余 4 点的残差约 1--2 km/s。这个偏差接近 Paranal 当天对这颗星的质心改正 $+20.26$ km/s（astropy 计算）。加上改正后是 $-359.41$ km/s，而轨道预测约 $-358.5$ km/s。我判断这个发表值没有做质心改正，是观测站坐标系下的视向速度；对另一次 UVES 观测（2020 年，Panuzzo 表 C.1，标明是质心坐标系），质心改正是 $-24$ km/s，那一点本来就符合轨道，说明不是我们的时间或坐标搞错。第一遍结果保留在 \sid{results\/08\_bh3\_ground.txt}。
+
+\paragraph{第二遍（改正后）。} 用改正后的值（\sid{bh3\_ground\_rv\_v2.csv}，原发表值写在备注里）重跑：
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+量 & 只用 Gaia（第 \ref{sec:p1-3} 节） & 加地面，A & 加地面，B & 表 1\\
+\midrule
+$P$（天） & $4090\pm88$ & $4274^{+56}_{-61}$ & $4214^{+111}_{-101}$ & $4399.6\pm29.1$\\
+$e$ & $0.7233\pm0.0045$ & $0.7320\pm0.0029$ & $0.7293\pm0.0051$ & $0.7393\pm0.0016$\\
+$a_0$（mas） & $27.34\pm0.47$ & $28.28\pm0.32$ & $27.98\pm0.56$ & $28.15\pm0.16$\\
+$\varpi_{\rm corr}$（mas） & $1.713\pm0.012$ & $1.720\pm0.013$ & $1.718\pm0.013$ & $1.715\pm0.012$\\
+$f_M$（$\Msun$） & $32.40\pm0.55$ & $32.51\pm0.59$ & $32.44\pm0.58$ & --\\
+$M_2$（$\Msun$） & $33.96\pm0.56$ & $34.07\pm0.60$ & $34.00\pm0.59$ & $31.11\pm0.61$\\
+视向速度抖动（km/s） & $0.74^{+0.60}_{-0.49}$ & $0.81^{+0.40}_{-0.32}$ & $0.93^{+0.41}_{-0.36}$ & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+地面数据和 Gaia 数据完全兼容：抖动回到 1 km/s 以下，模型 B 的零点差是 $-0.7\pm1.2$ km/s，与 0 相容，所以取模型 A。加地面数据后周期变长、误差变小，$a_0$ 和表 1 一致，$e$ 差 $2.3\sigma$，$P$ 差 $1.9\sigma$。但 $M_2$ 几乎不变（34.1），和表 1 仍差 $3.4\sigma$：$M_2$ 由质量函数 $f_M=a_1^3/P^2$ 决定，周期变长的同时 $a_1$ 也变大，两者抵消。
+
+\paragraph{表 1 自身的出入。} 用表 1 列出的 $a_0=28.15$ mas、$\varpi_{\rm corr}=1.715$ mas、$P=4399.63$ 天，$f_M=30.48\,\Msun$，取 $M_1=0.81$ 得 $M_2=32.04\,\Msun$，不是表里的 31.11。两者差约 $0.9\,\Msun$（$1.5\sigma$），原因不明：可能表 1 的 $M_2$ 用了别的量（例如由视向速度给出的 $a_1$），或者是排印错误。另作参照：Gaia Collaboration, Panuzzo et al.\ (\citeyear{GaiaPanuzzo2024}) 用预发布数据加 RVS 的联合解是 $P=4253\pm99$ 天、$e=0.7291\pm0.0048$、$a_0=27.39\pm0.49$ mas，$M_2=32.70\pm0.82\,\Msun$（$M_1=0.76$），我们加地面数据后的 $P$、$e$ 和它在 $1\sigma$ 内一致。
+
+\subsection{Phase 1 的判断}\label{sec:p1-verdict}
+
+作者要求我自己判断。验收标准是“周期和质量与官方解在误差内一致，有完整误差分析”。
+\begin{itemize}
+\item 与官方 DR4 NSS 解（同样的数据、同样的流程）：周期、偏心率、质量函数等 13 个参数都在 $1\sigma$ 内（第 \ref{sec:p1-cmp} 节；近心点时刻改正后差 $-0.15\sigma$）。Octofitter 独立得到同样结果；换过境数、抖动、误差放大、$M_1$，结果都在 $1\sigma$ 内。误差分析算完整。
+\item 与 \Mazeh{} 表 1：$a_0$、视差一致；$P$、$e$ 差约 $2\sigma$；$M_2$ 差 $3.4\sigma$，但表 1 的 $M_2$ 和它自己列出的 $a_0$、$\varpi$、$P$ 也差约 $0.9\,\Msun$，我们没法完全复现表 1 的 $M_2$ 是怎么算的。
+\end{itemize}
+判断：Phase 1 按验收标准通过（对象是官方解，即 DR4 NSS 解），在 proposal 里打勾。与表 1 质量的差别作为已知不一致记下（3.7 节第 1 项改为此结论），不再在 Phase 1 里追；如果以后要写成文章，需要联系作者或等他们的数据公开。
+
+\subsection{未决问题}\label{sec:p1-open}
 
 \begin{enumerate}
-\item \textbf{Phase 1 算不算完成。} 与 NSS 解在 $1\sigma$ 内一致；与 \Mazeh{} 表 1 的 $M_2$ 差 $3.4\sigma$，原因是对方加了地面视向速度。若验收要求对齐表 1，需要地面视向速度：\citet{GaiaPanuzzo2024} 的 RV 我们还没有拿到（VizieR 上的 \sid{J/A+A/686/L2} 只有天体测量），\citet{VandenBroeck2026} 的也没有查。
+\item \textbf{Phase 1 算不算完成。} 已判断：通过（第 \ref{sec:p1-verdict} 节）。地面视向速度已经加了（第 \ref{sec:p1-ground} 节），和表 1 质量的差别仍在，记为已知不一致。
 \item \textbf{官方 $K_1$ 的误差（1.01 km/s）是我们的 3 倍}，其他参数误差相当。原因未查，可能与官方解的误差处理（例如对视向速度误差的放大）有关。
-\item \textbf{\sid{t\_periastron} 的参考点}档案没有写；我们按 J2017.5 理解，数值上吻合，最好在 DR4 文档里确认。
+\item \textbf{\sid{t\_periastron} 的参考点}：已查明是 J2017.5（第 \ref{sec:p1-fix} 节），关闭。
 \item \textbf{真正的盲测}：本章不是盲测（第 \ref{sec:p1-rule} 节）。要盲测，需要一个没读过答案的会话，只给数据和任务。
 \end{enumerate}
 

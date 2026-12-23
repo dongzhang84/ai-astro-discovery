@@ -21,9 +21,11 @@ def inputs(name):
     from nsstoolsdr4.astroproc import create_binned_epoch_astrometry_from_nss_flags
     D = f'data/p2/{name}'
     a = _df(Table.read(f'{D}/EPOCH_ASTROMETRY.xml')); f = _df(Table.read(f'{D}/EPOCH_FLAGS_NSS.xml'))
-    sols = f.groupby('solution_id').agg(n=('transit_id', 'size'), al=('al_used', 'sum'), rv=('rv_used', 'sum'), typ=('solution_type', 'first'))
-    # 有多个解时：取天体测量过境最多的（双体轨道解）；记下来
-    sid_sol = sols.al.idxmax(); fs = f[f.solution_id == sid_sol]
+    # solution_id 是整批处理的编号，不区分解；按 solution_type 区分。BH1 例：同时有 OpticalPair 和 Orbital。
+    # 取双体轨道解：优先 AstroSpectroSB1（天体测量 + 视向速度），其次 Orbital 一类；其余（OpticalPair 等）不用。
+    sols = f.groupby('solution_type').agg(n=('transit_id', 'size'), al=('al_used', 'sum'), rv=('rv_used', 'sum'))
+    pref = ['AstroSpectroSB1', 'Orbital', 'OrbitalTargetedSearch', 'OrbitalTargetedSearchValidated', 'OrbitalAlternative', 'OrbitalAlternativeValidated']
+    sid_sol = next(t for t in pref if t in sols.index); fs = f[f.solution_type == sid_sol]
     b = create_binned_epoch_astrometry_from_nss_flags(a, fs)
     A = pd.DataFrame({'transit_id': b.transit_id, 'time_jd': b.time_jd, 'pos_al_mas': b.pos_al, 'pos_al_err_mas': b.pos_al_err,
                       'scan_angle_rad': np.asarray(b.scan_angle, float), 'parallax_factor_al': b.parallax_factor}).sort_values('time_jd', ignore_index=True)
@@ -36,7 +38,7 @@ def inputs(name):
                           'rv_err_kms': rv.radial_velocity_error})
         R = R[R.transit_id.isin(used)].sort_values('time_jd', ignore_index=True)
         R.to_csv(f'results/p2/{name}_rv.csv', index=False)
-    info = (f'{name}：标记中的解 ' + '; '.join(f'{i}（{r.typ}，天体测量 {int(r.al)}，视向速度 {int(r.rv)}）' for i, r in sols.iterrows())
+    info = (f'{name}：标记中的解 ' + '; '.join(f'{i}（天体测量 {int(r.al)}，视向速度 {int(r.rv)}）' for i, r in sols.iterrows())
             + f'；用解 {sid_sol}：{len(A)} 次过境，JD {A.time_jd.min():.0f}–{A.time_jd.max():.0f}，误差中位数 {A.pos_al_err_mas.median():.3f} mas，'
             + (f'{len(R)} 次视向速度（误差中位数 {R.rv_err_kms.median():.2f} km/s）' if R is not None else '无视向速度'))
     return info
