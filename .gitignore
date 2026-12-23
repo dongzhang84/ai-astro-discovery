@@ -11,3 +11,11 @@ __pycache__/
 # gaia: small downloads are committed; large ones go in gaia/data/large/
 !gaia/data/
 gaia/data/large/
+gaia/latex/*.aux
+gaia/latex/*.log
+gaia/latex/*.out
+gaia/latex/*.toc
+gaia/latex/*.fls
+gaia/latex/*.fdb_latexmk
+gaia/latex/*.xdv
+gaia/latex/*.synctex.gz

@@ -1,0 +1,174 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\numberwithin{equation}{section}
+\emergencystretch=3em
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\Msun}{M_\odot}
+\newcommand{\sid}[1]{\texttt{#1}}
+
+\title{Gaia DR4 双星中的暗黑洞：复现与搜索\\[4pt]\large 工作文档}
+\author{}
+\date{2026 年 12 月 22 日起}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文是 Gaia 项目的工作文档，一个阶段写一章，写论文时从这里取材。参考论文是 Gaia 合作组随 DR4 发表的暗黑洞论文（arXiv:2612.04279，下文简称“论文”）：从 DR4 双星轨道解中选出 126 个候选，其中 26 个可靠，包括 Gaia BH1、BH2、BH3。我们先独立复现已知黑洞，再分析官方的不确定和被否定候选，最后判断官方搜索之外哪里值得搜。目前完成 Phase 0 第 1 步：档案表 \sid{gaiadr4.bh\_two\_body\_orbit} 正好 126 行，26 个可靠候选与论文表 1 一一对应，周期和偏心率一致；被否定的原因与论文第 2 节逐项对上；只有一个源的分类与论文文字不符。
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\section{出发点}\label{sec:start}
+%======================================================================
+
+\subsection{论文做了什么}
+
+Gaia 不直接看到暗伴星，它测的是可见星绕质心的摆动：天体测量轨道给出光心轨道的角半长轴 $a_0$，视向速度轨道给出速度半振幅 $K_1$。论文用天体测量质量函数
+\begin{equation}
+f_{M,a}=\left(\frac{a_0}{\varpi_{\rm corr}}\right)^3P^{-2}
+\label{eq:fma}
+\end{equation}
+做第一道筛选，其中 $a_0$、$\varpi_{\rm corr}$（改正了零点偏差的视差）以 mas 为单位，周期 $P$ 以年为单位，$f_{M,a}$ 以太阳质量为单位。伴星不发光时，$f_{M,a}=M_2^3/(M_1+M_2)^2$，是伴星质量的下限。论文只用 DR4 非单星目录（NSS）中两体轨道解的三种类型：纯天体测量轨道（\sid{Orbital}）、纯视向速度轨道（\sid{SB1}）、两者联合拟合（\sid{AstroSpectroSB1}）。筛选和判定分三层：
+\begin{enumerate}
+\item 初选：质量函数或伴星质量下限足够大（天体测量 $f_{M,a}>2\Msun$；视向速度 $M_{2,\min}>5\Msun$ 等）。
+\item 排除假信号：bootstrap 检验、扫描角相关信号（\sid{spurious\_signal} 表）、逐次视向速度是否和天体测量轨道一致、有没有食。
+\item 排除发光伴星：要求 $M_2>2M_1$，否则伴星可能是主序星或演化过的恒星，记为“不确定”。
+\end{enumerate}
+结果：126 个候选，26 个可靠，其余为不确定或被否定（第 \ref{sec:p0-1} 节）。可靠的 26 个里，23 个是新的，质量多在 $20\Msun$ 以下，两个约 $31\Msun$（BH3）和 $37\Msun$（BH15）。
+
+\subsection{论文没做什么}
+
+论文第 3 节明说这份名单不完整：
+\begin{itemize}
+\item 只用了两体轨道解。加速度解（\sid{nss\_acceleration\_astro}）和视向速度趋势解没有分析，周期长于观测跨度的系统在这些解里。
+\item 为方便起见，只选质量函数或伴星质量很高的；DR3 中一个质量函数偏低的候选因此不在名单里。
+\item 过滤条件严，会漏掉一些真黑洞。论文建议外部团队用档案中的逐次天体测量和视向速度独立重新分析。
+\end{itemize}
+
+DR3 的先例：Gaia BH1、BH2 都是外部团队（El-Badry 等）从公开的 DR3 数据中挑出、再用地面视向速度确认的，不是随 DR3 发布的官方论文给出的。数据公开后，外部小团队有机会找到东西。DR4 发布后几天内，已有外部工作用 3500 万条视向速度结合 NSS 表找致密天体（arXiv:2612.09075），也有个人用逐次数据重拟合天体测量轨道的预印本，竞争已经开始。
+
+\subsection{我们的思路}
+
+我们的优势不是物理上比官方懂得多，而是用 AI 把逐个拟合、逐个排查的工作量压下来，让一两个人能做一个小组的分析。思路是先复现、后搜索：先证明我们独立拟合出的轨道和质量与官方一致，再用同一套方法去看官方没看的地方，结果才可信。切入点的评估见 proposal：
+\begin{itemize}
+\item C：重新分析官方 126 条记录。不怕撞车，能学到官方怎样判定，AI 能否复现这些判断本身是研究问题。Phase 3 做。
+\item A：官方没做轨道拟合的源。先做可探测性分析（Phase 4）再定。
+\item B：官方没用的解类型（加速度解、约束差的解）。暂缓：周期超过约 66 个月的观测跨度时，能检测到伴星但定不出质量，这是信息不足，不是代码问题，除非结合地面光谱或历史天体测量。
+\end{itemize}
+风险：确认黑洞要地面视向速度，我们只能给出候选；专业团队也在挖同一批数据；也可能找不到新的。即使如此，“独立复现官方结果并说清每个判断”本身是可写的结果。
+
+\subsection{各阶段与论文的关系}
+
+\begin{center}\small
+\begin{tabular}{p{0.1\textwidth}p{0.5\textwidth}p{0.3\textwidth}}
+\toprule
+阶段 & 内容 & 与论文的关系\\
+\midrule
+Phase 0 & 拿到数据、装好工具 & 不复现，确认论文结果在档案里，作为对照的答案\\
+Phase 1 & 只用 BH3 的逐次观测，独立拟合周期和质量 & 复现 BH3\\
+Phase 2 & BH1、BH2 和几个 DR4 新黑洞 & 复现表 1 的一部分\\
+Phase 3 & 官方的不确定和被否定候选 & 复现论文的筛选判断\\
+Phase 4--5 & 可探测性分析，扩展搜索 & 超出论文\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+区分“答案”和“题目”：档案表 \sid{bh\_two\_body\_orbit} 和 \sid{nss\_two\_body\_orbit} 里是官方拟合好的参数，是答案；逐次天体测量和逐次视向速度是题目。Phase 1 只用题目拟合，拟合完再和答案比。
+
+%======================================================================
+\section{Phase 0：数据和工具}\label{sec:p0}
+%======================================================================
+
+验收标准：能用 TAP 和 DataLink 取到 BH3 的逐次天体测量和逐次视向速度。三步：
+\begin{enumerate}
+\item 核对 126 条记录的分类和档案表名（第 \ref{sec:p0-1} 节，已完成）。
+\item 装 astroquery 和一两个轨道拟合工具（orvara、Octofitter、kepmodel 中选），确认支持 DR4 逐次数据格式。
+\item 下载 BH3 的逐次天体测量和视向速度。
+\end{enumerate}
+数据下载都在作者的 Mac 上做，用 Gaia 档案的 TAP 同步接口 \url{https://gea.esac.esa.int/tap-server/tap/sync}。每份数据的来源、查询、大小和存放位置记在 \sid{gaia/DATA.md}。
+
+\subsection{第 1 步：126 条记录的分类和档案表名}\label{sec:p0-1}
+
+2026-12-22，用时约 10 分钟（下载约 10 秒）。脚本 \sid{src/01\_bh\_table.py}。
+
+\paragraph{表名。} 论文附录 C 说的 \sid{gaiadr4.bh\_two\_body\_orbit} 在档案里：126 行，76 个字段，源不重复。附录 C 说的字段都有：候选编号 \sid{gaia\_black\_hole\_candidate\_id}（Gaia-BHOI-nnn）、名字 \sid{gaia\_black\_hole\_name}、\sid{confidence\_level}（1 可靠，2 不确定，3 否定或不可靠）、\sid{refute\_reason}、\sid{special\_solution\_flag}（论文重新拟合的轨道）、两种质量函数、$M_1$ 和 $M_2$ 及其上下限和来源，以及与 \sid{nss\_two\_body\_orbit} 同格式的轨道参数和相关矩阵。论文提到的 \sid{nss\_two\_body\_orbit}、\sid{nss\_two\_body\_orbit\_supp}、\sid{nss\_masses}、\sid{spurious\_signal}、\sid{gaia\_source} 也都在。DR4 档案一共 143 张表。
+
+\paragraph{分类计数。} 表 \ref{tab:counts}。否定或不可靠的 71 个，原因是：bad bootstrap 41，inconsistent with RV 16，eclipsing 5，too large scan angle signal 3，no astrometric signal 3，implausibly large eccentricity 1，refuted in literature 1，luminous companion 1。
+
+\begin{table}[h]
+\centering
+\caption{档案中 126 个候选按判定和解类型计数。}\label{tab:counts}
+\begin{tabular}{lrrrr}
+\toprule
+\sid{confidence\_level} & \sid{Orbital} & \sid{AstroSpectroSB1} & \sid{SB1} & 合计\\
+\midrule
+1 可靠 & 18 & 8 & 0 & 26\\
+2 不确定 & 17 & 10 & 2 & 29\\
+3 否定或不可靠 & 65 & 1 & 5 & 71\\
+\midrule
+合计 & 100 & 19 & 7 & 126\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{与论文表 1 对照。} 用 \sid{pdftotext} 读出论文表 1，按 \sid{source\_id} 与档案逐行比较（\sid{results/01\_table1\_check.csv}）。26 行全部在档案的 1 类中，1 类里也没有表 1 以外的源，名字 BH1--BH26 一致。周期相对差最大 $1.8\times10^{-5}$（BH15），偏心率差都小于 0.001。BH3：$P=4399.63$ 天，$e=0.7393$，$a_0=28.15$ mas，$M_2=31.1\Msun$。6 个源 \sid{special\_solution\_flag} 为真：BH1、BH2、BH3、BH4、BH15、BH17，与论文 2.4 节列出的重新拟合对象一致。
+
+\paragraph{与论文第 2 节逐项对数。} 论文按三类轨道分别筛选，起点合计 126（表 \ref{tab:paper}）。档案按解类型是 100 / 7 / 19 而不是 103 / 8 / 15，因为 BH1、BH2、BH17（原为天体测量轨道）和 BH4（原为视向速度轨道）在 2.4 节重新做了联合拟合，档案中记为 \sid{AstroSpectroSB1}；表 1 的 Type 一栏仍是原类型。否定原因也对得上：天体测量轨道的 60 个不可靠 $=$ bad bootstrap 41 $+$ 与视向速度矛盾 16 $+$ 扫描角信号 3（论文说 bootstrap 判为不可靠的 56 个中 15 个也与视向速度矛盾，$41+15=56$）；有食 5 $=$ 天体测量轨道 4 $+$ 视向速度轨道 1；HIP 15429 记为 refuted in literature；视向速度轨道中 3 个无天体测量信号（档案注明是 Be 或 $\gamma$ Cas 型变星，与论文一致），1 个亮伴星（\sid{2170359438392059776}）。
+
+\begin{table}[h]
+\centering\small
+\caption{按论文第 2 节文字推出的计数。}\label{tab:paper}
+\begin{tabular}{p{0.3\textwidth}p{0.12\textwidth}p{0.08\textwidth}p{0.36\textwidth}}
+\toprule
+论文起点 & 可靠 & 不确定 & 否定或不可靠\\
+\midrule
+天体测量轨道 103（2.1 节，含 BH1、BH2） & $19+2=21$ & 17 & 60 不可靠，5 否定（4 个有食，HIP 15429）\\
+视向速度轨道 8（2.2 节） & 1（BH4） & 2 & 5（1 亮伴星，3 无天体测量信号，1 有食）\\
+联合轨道 15（2.3 节，含 BH3） & 4 & 9 & 2（偏心率 $>0.98$）\\
+\midrule
+合计 126 & 26 & 28 & 72\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{一处不一致。} 论文 2.3 节说联合轨道中有两个偏心率大于 0.98 的被判为不可靠。档案中只有 \sid{4205040580748199936}（$e=0.987$）是 3 类；\sid{1375023957225438976}（$e=0.990$）是 2 类。所以档案是 29 / 71，按论文文字应为 28 / 72。可能是论文写完后改了分类，也可能是文字不准。不影响 26 个可靠候选，Phase 3 分析不确定候选时再看。
+
+\paragraph{遇到的问题。} Python 的 \sid{urllib} 连 ESA 报证书错误（证书链中有自签名证书），\sid{curl} 正常；没有关闭证书检查，改为在脚本里调用 \sid{curl}。论文表 1 的 PDF 文字中上下标分到了别的行，脚本只读每行开头的源号、视差、周期、$a_0$、偏心率，质量取自档案。
+
+\subsection{第 2 步：工具}\label{sec:p0-2}
+
+未开始。
+
+\subsection{第 3 步：BH3 的逐次数据}\label{sec:p0-3}
+
+未开始。
+
+%======================================================================
+\appendix
+\section{程序和数据}\label{app:code}
+%======================================================================
+
+程序在 \sid{gaia/src/} 下，在 \sid{gaia/} 目录中运行。数据清单见 \sid{gaia/DATA.md}，结果表在 \sid{gaia/results/}，用时在 \sid{gaia/notes/用时.md}。
+
+\begin{center}\small
+\begin{tabular}{p{0.3\textwidth}p{0.62\textwidth}}
+\toprule
+脚本 & 内容\\
+\midrule
+\sid{01\_bh\_table.py} & 下载 \sid{bh\_two\_body\_orbit} 全表和字段说明，按判定和解类型计数，统计否定原因，与论文表 1 逐行比较（第 \ref{sec:p0-1} 节）。只用标准库和 \sid{curl}、\sid{pdftotext}，约 10 秒\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

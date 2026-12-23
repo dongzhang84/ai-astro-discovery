@@ -4,7 +4,8 @@
 
 ## 2026-12-22
 
-- **Gaia Phase 0 第 1 步：核对 126 条记录和表名**。新建 `gaia/`（README、数据清单 DATA.md、notes、src、results、data）。档案表 `gaiadr4.bh_two_body_orbit` 正好 126 行；26 个可靠候选和论文表 1 一一对上，周期、偏心率一致。分类计数 可靠 26 / 不确定 29 / 否定 71。一处不一致：论文说两个偏心率 > 0.98 的联合轨道被否定，档案里只有一个是否定，另一个是不确定。见 [记录](gaia/notes/01-候选表核对.md)。
+- **Gaia 文档改用 LaTeX 工作文档**：照 classical_particles 的 `calc_numerical.tex`，新开 `gaia/latex/gaia_calc.tex`（中文，xelatex，5 页），一个阶段一章。第 1 章出发点（论文做了什么、没做什么、我们的思路、各阶段与论文的关系），第 2 章 Phase 0（第 1 步结果搬入），附录为程序表。逐步的 Markdown 记录停用，`gaia/notes/01-候选表核对.md` 删除；README 只留入口和进度；DATA.md、用时表、本文件保留。
+- **Gaia Phase 0 第 1 步：核对 126 条记录和表名**。新建 `gaia/`（README、数据清单 DATA.md、notes、src、results、data）。档案表 `gaiadr4.bh_two_body_orbit` 正好 126 行；26 个可靠候选和论文表 1 一一对上，周期、偏心率一致。分类计数 可靠 26 / 不确定 29 / 否定 71。一处不一致：论文说两个偏心率 > 0.98 的联合轨道被否定，档案里只有一个是否定，另一个是不确定。见工作文档 [`gaia/latex/gaia_calc.pdf`](gaia/latex/gaia_calc.pdf) 2.1 节。
 
 ## 2026-12-21
 
