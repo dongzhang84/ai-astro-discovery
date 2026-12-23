@@ -1,0 +1,6 @@
+instrument,time_jd,rv_kms,rv_err_kms,time_note,source
+UVES,2459158.5333,-383.20,0.30,BJD UTC,"Gaia Collaboration, Panuzzo et al. (2024), Table C.1 (arXiv:2404.10486v2)"
+HERMES,2460143.4948,-364.05,0.20,BJD UTC,"Gaia Collaboration, Panuzzo et al. (2024), Table C.1 (arXiv:2404.10486v2)"
+SOPHIE,2460192.4359,-363.15,0.02,BJD UTC,"Gaia Collaboration, Panuzzo et al. (2024), Table C.1 (arXiv:2404.10486v2)"
+HERMES,2460193.4833,-363.24,0.20,BJD UTC,"Gaia Collaboration, Panuzzo et al. (2024), Table C.1 (arXiv:2404.10486v2)"
+UVES,2460452.127,-379.67,0.29,"mean JD of co-added exposures (paper says JD)","Vanden Broeck et al. (2026), Sect. 2 (arXiv:2605.02353v2)"

@@ -11,14 +11,23 @@ def load():
     A = pd.read_csv('results/03_bh3_astrometry.csv'); R = pd.read_csv('results/03_bh3_rv.csv')
     return A, R
 
-def build(A, R):
-    """天体测量：沿扫描位置 = 五个天体测量参数 + 轨道；视向速度（m/s）= 常数 + 轨道。各带一个抖动项（初值 0）。"""
+def load_ground():
+    """地面视向速度（5 次，文献抄录，见 data/bh3/ground_rv/）。列与 results/03_bh3_rv.csv 的 time_jd、rv_kms、rv_err_kms 一致。"""
+    return pd.read_csv('data/bh3/ground_rv/bh3_ground_rv.csv')
+
+def build(A, R, G=None, ground_offset=False):
+    """天体测量：沿扫描位置 = 五个天体测量参数 + 轨道；视向速度（m/s）= 常数 + 轨道。各带一个抖动项（初值 0）。
+    G：地面视向速度（可选），和 Gaia RVS 共用一个抖动项；ground_offset=True 时地面数据另加一个零点差 'ground_offset'。"""
+    if G is not None:
+        R = pd.concat([R.assign(is_ground=0.0), G.assign(is_ground=1.0)], ignore_index=True).sort_values('time_jd', ignore_index=True)
     ta = A.time_jd.values - T_REF; psi = A.scan_angle_rad.values; s, c = np.sin(psi), np.cos(psi)
     astro = AstroModel(ta, A.pos_al_mas.values, c, s, err=term.Error(A.pos_al_err_mas.values), jit=term.Jitter(0.0))
     for d, n in [(s, 'ra'), (c, 'dec'), (s * ta / 365.25, 'pmra'), (c * ta / 365.25, 'pmdec'), (A.parallax_factor_al.values, 'plx')]:
         astro.add_lin(d, n)
     rv = RvModel(R.time_jd.values - T_REF, R.rv_kms.values * 1e3, err=term.Error(R.rv_err_kms.values * 1e3), jit=term.Jitter(0.0))
     rv.add_lin(np.ones(len(R)), 'offset')
+    if G is not None and ground_offset:
+        rv.add_lin(R.is_ground.values, 'ground_offset')
     m = kar.AstroRvModel(astro, rv); m.fit_lin()
     return m
 
