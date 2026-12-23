@@ -1,0 +1,41 @@
+有天体测量解的候选 119 个，spurious_signal 有值 109 个
+混淆矩阵（行：官方以“扫描角信号过大”否定，列：规则 ampl35/err>5 且 P<1 年）：
+规则     False  True  All
+官方                     
+False     99    17  116
+True       0     3    3
+All       99    20  119
+
+规则或官方为真、或 ampl35/err>5 的源：
+          source_id   solution_type      period  astro_scanangle_ampl35_over_error  confidence_level               refute_reason    官方    规则
+1631057192646724608         Orbital   47.917360                          17.395560                 3               bad bootstrap False  True
+2137005615725935360         Orbital   91.031297                          17.170118                 3               bad bootstrap False  True
+1625869323125093888         Orbital   90.699426                          16.872635                 3 too large scan angle signal  True  True
+2293405887733040640         Orbital   89.415644                          15.749392                 3               bad bootstrap False  True
+1638362558356168832         Orbital   90.079804                          14.825537                 3        inconsistent with RV False  True
+1696612313573183744         Orbital   91.780690                          11.222690                 3 too large scan angle signal  True  True
+1107730481491145216         Orbital 1821.131962                           9.534629                 1                         NaN False False
+2120544449185891968         Orbital   92.569569                           9.047689                 3               bad bootstrap False  True
+5255045082580350080         Orbital 1809.347148                           8.989952                 3               bad bootstrap False False
+5599968713481553664         Orbital 2116.826870                           8.294173                 1                         NaN False False
+ 525651323558136576         Orbital 1745.884571                           8.055699                 3               bad bootstrap False False
+5268529939831969408         Orbital   47.645837                           7.917779                 3               bad bootstrap False  True
+1418099696065444480         Orbital   93.535203                           7.594980                 3               bad bootstrap False  True
+6068475256643832064         Orbital  188.505353                           7.518705                 3               bad bootstrap False  True
+5509829448859265536         Orbital   93.351839                           7.351446                 3               bad bootstrap False  True
+2154197991850898048         Orbital   32.021258                           7.185340                 3        inconsistent with RV False  True
+2121313626288995456         Orbital   47.565833                           7.047858                 3               bad bootstrap False  True
+2069473267946643200 AstroSpectroSB1 2400.388708                           7.004639                 2                         NaN False False
+4767114601334275328         Orbital   31.960167                           6.458506                 3        inconsistent with RV False  True
+2149751841707113216         Orbital   99.311658                           6.022000                 3               bad bootstrap False  True
+5480537187783842688         Orbital   93.854700                           5.910187                 3        inconsistent with RV False  True
+2898663433685425024 AstroSpectroSB1 1790.254407                           5.669421                 1                         NaN False False
+5842914917272391424         Orbital 1396.828594                           5.645642                 1                         NaN False False
+2258859541625648896         Orbital   99.073747                           5.498577                 3               bad bootstrap False  True
+3026648717467471872         Orbital   89.861560                           5.361227                 3 too large scan angle signal  True  True
+2159958195829371776         Orbital   98.147496                           5.272659                 3               bad bootstrap False  True
+2164495910384216064 AstroSpectroSB1 1352.674492                           5.149019                 2                         NaN False False
+2153852126724671872         Orbital   99.739631                           5.087247                 3        inconsistent with RV False  True
+1967933059893033472         Orbital 1333.260361                           5.054505                 1                         NaN False False
+1857856724589659776         Orbital 1828.482960                           5.039296                 1                         NaN False False
+ 482419939396318208         Orbital 2950.680958                           5.002685                 1                         NaN False False
