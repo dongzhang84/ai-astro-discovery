@@ -152,17 +152,26 @@ def m2_of(f, m1):
     for _ in range(100): m2 = m2 - (m2 ** 3 - f * (m1 + m2) ** 2) / (3 * m2 ** 2 - 2 * f * (m1 + m2))
     return m2
 
-def derived(S, bias, m1_mu, m1_sig, has_rv, seed=1, plx_sys=0.007):
+def zp_correct(A, bias):
+    """第二版（零点放进拟合）：从沿扫描位置里扣掉 bias × 视差因子，拟合出的视差就是改正后视差，a0 = a1·ϖ 才自洽。见工作文档 4.x 节。"""
+    A = A.copy(); A['pos_al_mas'] = A.pos_al_mas - bias * A.parallax_factor_al; return A
+
+def derived(S, bias, m1_mu, m1_sig, has_rv, seed=1, plx_sys=0.007, zp_in_fit=False):
     rng = np.random.default_rng(seed)
     g = lambda k: S[k] if k in S else S['astro.' + k]
     P, e, inc = S['kep.c.P'], S['kep.c.e'], S['kep.c.i']
-    plx = g('lin.plx'); plx_c = plx - bias + plx_sys * rng.standard_normal(len(S))
+    plx = g('lin.plx') + (bias if zp_in_fit else 0.0)   # plx 统一为改正前的值，便于和 NSS 比
+    plx_c = plx - bias + plx_sys * rng.standard_normal(len(S))
     D = pd.DataFrame({'P_d': P, 'e': e, 'i_deg': np.degrees(inc), 'omega_deg': np.degrees(S['kep.c.omega']) % 360,
                       'Omega_deg': np.degrees(S['kep.c.bigomega']) % 360, 'plx_mas': plx, 'plx_corr_mas': plx_c,
                       'pmra_masyr': g('lin.pmra'), 'pmdec_masyr': g('lin.pmdec')})
     if has_rv:
         a1 = S['kep.c.assini'] / np.sin(inc)
-        D['a0_uncorr_mas'] = a1 * plx; D['a0_mas'] = a1 * plx_c; D['a1_AU'] = a1
+        if zp_in_fit:   # 拟合里 a0 = a1·ϖ_corr：光心轨道角大小就是 a1·ϖ_corr，与零点无关
+            D['a0_uncorr_mas'] = a1 * (plx - bias); D['a0_mas'] = D['a0_uncorr_mas']
+        else:
+            D['a0_uncorr_mas'] = a1 * plx; D['a0_mas'] = a1 * plx_c
+        D['a1_AU'] = a1
         D['K1_kms'] = 2 * np.pi * S['kep.c.assini'] * AU_KM / (P * DAY_S * np.sqrt(1 - e ** 2)); D['gamma_kms'] = S['rv.lin.offset'] / 1e3
     else:
         D['a0_uncorr_mas'] = S['kep.c.as']; D['a0_mas'] = S['kep.c.as']; D['a1_AU'] = S['kep.c.as'] / plx_c
