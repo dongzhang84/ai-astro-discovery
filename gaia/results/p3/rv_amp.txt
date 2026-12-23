@@ -1,0 +1,123 @@
+规则：rv_amplitude_robust / 2K < 0.5 且 2K > 5 倍平均单次误差 → 不相容。
+判断                                 不相容  相容  All
+组                                              
+不确定                                  2  21   23
+可靠                                   0  25   25
+否定：bad bootstrap                     3  36   39
+否定：eclipsing                         0   2    2
+否定：implausibly large eccentricity    1   0    1
+否定：inconsistent with RV             13   3   16
+否定：refuted in literature             0   1    1
+否定：too large scan angle signal       0   2    2
+All                                 19  90  109
+
+          source_id                                 组   solution_type   period  rv_nb_transits  K预测  rv_amplitude_robust  rv_mean_of_errors_robust     比值  判断
+6907829587034411520                               不确定 AstroSpectroSB1      125              14 82.9                 29.3                      1.57  0.177 不相容
+4050270953275933440                               不确定 AstroSpectroSB1      184              28 53.4                 43.7                       1.3  0.409 不相容
+1375023957225438976                               不确定 AstroSpectroSB1      418              49  358                  480                      16.1  0.669  相容
+5241913370370766848                               不确定         Orbital 1.03e+03              20   30                   47                      1.81  0.784  相容
+1825519537883374080                               不确定 AstroSpectroSB1 2.55e+03              19 19.8                 37.5                     0.383  0.948  相容
+5308892530675338752                               不确定 AstroSpectroSB1      186              22 53.1                  111                      2.07   1.04  相容
+5865791558052015872                               不确定         Orbital  1.7e+03              45 16.3                 35.7                     0.269   1.09  相容
+2013448099637948672                               不确定         Orbital 2.09e+03              47 23.9                 55.1                     0.492   1.15  相容
+2164495910384216064                               不确定 AstroSpectroSB1 1.35e+03              26   27                 62.9                      1.99   1.16  相容
+2008602689332951808                               不确定 AstroSpectroSB1      745              34 25.5                 59.4                     0.645   1.17  相容
+5523827331394385536                               不确定         Orbital 1.89e+03              54 37.8                 89.1                     0.637   1.18  相容
+2027584142692981504                               不确定 AstroSpectroSB1      550              57 26.6                 67.8                      2.03   1.27  相容
+5334418414698679936                               不确定         Orbital 1.19e+03              53 33.1                 88.3                     0.459   1.33  相容
+2069473267946643200                               不确定 AstroSpectroSB1  2.4e+03              50   21                 59.4                      4.63   1.42  相容
+5858879379518839168                               不确定         Orbital      243              20 40.7                  119                      1.14   1.46  相容
+2018257256114218752                               不确定         Orbital 1.15e+03              46 6.06                 18.9                      1.79   1.56  相容
+4156798541685865984                               不确定 AstroSpectroSB1      874              27 28.2                 88.9                      1.69   1.58  相容
+4104288482014341760                               不确定         Orbital      547              19 22.5                 80.2                      4.59   1.78  相容
+2068093312135791744                               不确定         Orbital      232              40 32.3                  126                       5.3   1.95  相容
+4060423843624457728                               不确定         Orbital 1.47e+03              10 9.66                 48.5                      2.57   2.51  相容
+5876932703214903296                               不确定         Orbital 1.04e+03              16 16.2                 89.7                      18.7   2.76  相容
+2232326539342829056                               不确定         Orbital      142              39 30.5                  411                      10.8   6.74  相容
+2008025716301531392                               不确定         Orbital 2.32e+03              24 19.6                  485                      6.59   12.3  相容
+5870569352746779008                                可靠 AstroSpectroSB1 1.28e+03              22 24.6                 45.5                       1.5  0.926  相容
+6081751760764752640                                可靠 AstroSpectroSB1     1.88              52  306                  577                        11  0.944  相容
+4144158418573343744                                可靠 AstroSpectroSB1 2.62e+03              16 57.7                  116                      1.77      1  相容
+4318465066420528000                                可靠 AstroSpectroSB1  4.4e+03              17 56.5                  114                      1.51   1.01  相容
+2898663433685425024                                可靠 AstroSpectroSB1 1.79e+03              60   39                 79.2                      3.31   1.02  相容
+4306674419080509312                                可靠 AstroSpectroSB1     21.6              40  125                  289                      10.9   1.15  相容
+6905816175086865792                                可靠 AstroSpectroSB1 1.98e+03              34 27.8                 70.4                      5.54   1.27  相容
+5318768172295153664                                可靠         Orbital      104              41  136                  437                      14.7   1.61  相容
+4373465352415301632                                可靠 AstroSpectroSB1      185              31 67.1                  267                      9.73   1.99  相容
+4235627310590648832                                可靠         Orbital      925              28 87.7                  633                      18.4   3.61  相容
+4631221011454900864                                可靠         Orbital  1.9e+03              34 36.9                  395                      16.8   5.36  相容
+1857856724589659776                                可靠         Orbital 1.83e+03              40   36                  583                      19.5   8.09  相容
+4103755493819511168                                可靠         Orbital 1.24e+03              26 11.1                  208                       106   9.37  相容
+4649839827835173120                                可靠         Orbital      622              42 34.3                  NaN                       NaN    NaN  相容
+ 482419939396318208                                可靠         Orbital 2.95e+03              64 22.2                  NaN                       NaN    NaN  相容
+3454703849879783936                                可靠         Orbital 1.15e+03              26 32.4                  NaN                       NaN    NaN  相容
+5842914917272391424                                可靠         Orbital  1.4e+03              26 36.2                  NaN                       NaN    NaN  相容
+1107730481491145216                                可靠         Orbital 1.82e+03              70 39.3                  NaN                       NaN    NaN  相容
+5370984769776187008                                可靠         Orbital 2.14e+03              91 46.7                  NaN                       NaN    NaN  相容
+ 269409795101728128                                可靠         Orbital 1.17e+03              34 39.8                  NaN                       NaN    NaN  相容
+2047645660063606144                                可靠         Orbital 1.82e+03              19 33.5                  NaN                       NaN    NaN  相容
+5599968713481553664                                可靠         Orbital 2.12e+03              44 21.1                  NaN                       NaN    NaN  相容
+4794771545020267136                                可靠         Orbital      586              45 48.1                  NaN                       NaN    NaN  相容
+1967933059893033472                                可靠         Orbital 1.33e+03              39 22.7                  NaN                       NaN    NaN  相容
+2078568806098099840                                可靠         Orbital      164              34 41.6                  NaN                       NaN    NaN  相容
+6245684615135841152                  否定：bad bootstrap         Orbital     53.4              21  138                 74.6                      6.89   0.27 不相容
+4203089325630247168                  否定：bad bootstrap         Orbital 1.63e+03               6 29.9                   17                      1.16  0.285 不相容
+1833624209877245056                  否定：bad bootstrap         Orbital     63.1              39  230                  212                      16.4  0.462 不相容
+6746254463549708544                  否定：bad bootstrap         Orbital     74.6              16 95.9                  111                      16.5  0.576  相容
+5962301023742207104                  否定：bad bootstrap         Orbital     31.1              12  127                  154                      10.1  0.604  相容
+2641405849113242496                  否定：bad bootstrap         Orbital      124              21 55.5                 82.4                      3.08  0.743  相容
+2293405887733040640                  否定：bad bootstrap         Orbital     89.4              46 53.7                  133                      10.3   1.24  相容
+5509829448859265536                  否定：bad bootstrap         Orbital     93.4              39 99.5                  285                      11.3   1.43  相容
+5276770092289757056                  否定：bad bootstrap         Orbital     46.8              58  132                  407                      16.1   1.54  相容
+3345108374816959872                  否定：bad bootstrap         Orbital  1.3e+03              22 12.4                 40.5                     0.857   1.63  相容
+6851959003182381312                  否定：bad bootstrap         Orbital      124              27 72.5                  238                      11.6   1.64  相容
+ 872974922074488320                  否定：bad bootstrap         Orbital     74.6              19 71.6                  371                      15.4   2.59  相容
+5274797053031830784                  否定：bad bootstrap         Orbital     39.7              37 69.2                  387                      15.1   2.79  相容
+6175630189544877568                  否定：bad bootstrap         Orbital     81.9              29 99.9                  574                      12.7   2.87  相容
+2159045395019770368                  否定：bad bootstrap         Orbital      193              37 52.9                  403                      10.8   3.81  相容
+2159958195829371776                  否定：bad bootstrap         Orbital     98.1              38 47.2                  443                      12.8    4.7  相容
+2137005615725935360                  否定：bad bootstrap         Orbital       91              40   59                  599                      16.2   5.08  相容
+5482419311171495808                  否定：bad bootstrap         Orbital     86.4              37 36.7                  403                      15.7   5.48  相容
+2247415034332353024                  否定：bad bootstrap         Orbital       42              52 58.7                  664                      16.6   5.65  相容
+2143673707068703744                  否定：bad bootstrap         Orbital      107              32 30.5                  478                      16.1   7.84  相容
+5495274698044307584                  否定：bad bootstrap         Orbital     84.6              38 26.9                  472                      17.5   8.77  相容
+1651408469977709824                  否定：bad bootstrap         Orbital     30.6              36  141                  NaN                       NaN    NaN  相容
+5265852285425304064                  否定：bad bootstrap         Orbital     83.3              45 38.5                  NaN                       NaN    NaN  相容
+ 933405592965185152                  否定：bad bootstrap         Orbital      125              56 75.4                  NaN                       NaN    NaN  相容
+ 525651323558136576                  否定：bad bootstrap         Orbital 1.75e+03              43 32.9                  NaN                       NaN    NaN  相容
+5264087500537732480                  否定：bad bootstrap         Orbital     98.2              45 33.5                  NaN                       NaN    NaN  相容
+2149751841707113216                  否定：bad bootstrap         Orbital     99.3              35 50.1                  NaN                       NaN    NaN  相容
+4660986814147227008                  否定：bad bootstrap         Orbital     36.8              38  108                  NaN                       NaN    NaN  相容
+5268529939831969408                  否定：bad bootstrap         Orbital     47.6              37 71.1                  NaN                       NaN    NaN  相容
+2258859541625648896                  否定：bad bootstrap         Orbital     99.1              30 62.4                  NaN                       NaN    NaN  相容
+2121313626288995456                  否定：bad bootstrap         Orbital     47.6              40  131                  NaN                       NaN    NaN  相容
+2120544449185891968                  否定：bad bootstrap         Orbital     92.6              41 56.8                  NaN                       NaN    NaN  相容
+6068475256643832064                  否定：bad bootstrap         Orbital      189              26  621                  NaN                       NaN    NaN  相容
+1631057192646724608                  否定：bad bootstrap         Orbital     47.9              52 76.1                  NaN                       NaN    NaN  相容
+2158711968118754944                  否定：bad bootstrap         Orbital     98.4              37 65.8                  NaN                       NaN    NaN  相容
+3800457444577804800                  否定：bad bootstrap         Orbital     74.5              33 65.5                  NaN                       NaN    NaN  相容
+5284444820889884416                  否定：bad bootstrap         Orbital      113              46 48.2                  NaN                       NaN    NaN  相容
+1418099696065444480                  否定：bad bootstrap         Orbital     93.5              41 93.7                  NaN                       NaN    NaN  相容
+1643533595900161152                  否定：bad bootstrap         Orbital     30.2              37 96.8                  NaN                       NaN    NaN  相容
+2008435215663552640                      否定：eclipsing         Orbital      178              31 52.9                 79.9                      41.4  0.754  相容
+5593826360487373696                      否定：eclipsing         Orbital      299              48   55                  123                      1.48   1.12  相容
+4205040580748199936 否定：implausibly large eccentricity AstroSpectroSB1 2.37e+03              47  164                 19.5                      2.21 0.0593 不相容
+4076167338344762624           否定：inconsistent with RV         Orbital     17.2              20  133                 13.7                       3.5 0.0517 不相容
+4379829841110312704           否定：inconsistent with RV         Orbital      157              26 52.6                 5.97                     0.904 0.0567 不相容
+5480537187783842688           否定：inconsistent with RV         Orbital     93.9              39 66.1                 8.27                      1.53 0.0626 不相容
+6729921974248772480           否定：inconsistent with RV         Orbital     26.4              18  154                 20.4                       2.3 0.0659 不相容
+2598065441503476992           否定：inconsistent with RV         Orbital     18.8              22  179                 27.4                       6.3 0.0767 不相容
+ 674249224830802432           否定：inconsistent with RV         Orbital     41.9              29  161                 27.9                      5.94 0.0864 不相容
+4196042005770177280           否定：inconsistent with RV         Orbital     25.2              35  117                 25.6                      6.83   0.11 不相容
+4038268512507689600           否定：inconsistent with RV         Orbital     19.3              16  106                   31                      5.97  0.146 不相容
+4254464831022874240           否定：inconsistent with RV         Orbital     83.6              30 49.7                 20.3                      3.13  0.205 不相容
+ 166309345680003328           否定：inconsistent with RV         Orbital     36.8              23 90.2                 37.7                      2.22  0.209 不相容
+3799849517726932864           否定：inconsistent with RV         Orbital       42              39  129                 72.6                      11.5  0.282 不相容
+1648924329612859264           否定：inconsistent with RV         Orbital     25.4              35  140                 92.8                      5.41  0.332 不相容
+2153852126724671872           否定：inconsistent with RV         Orbital     99.7              36 64.1                 55.6                      7.45  0.433 不相容
+2154197991850898048           否定：inconsistent with RV         Orbital       32              38  107                  120                      12.2   0.56  相容
+4767114601334275328           否定：inconsistent with RV         Orbital       32              35  104                  381                      11.9   1.83  相容
+1638362558356168832           否定：inconsistent with RV         Orbital     90.1              35 64.6                  296                        13   2.29  相容
+ 442992311418593664          否定：refuted in literature         Orbital      222              20 48.7                  133                      3.43   1.36  相容
+1696612313573183744    否定：too large scan angle signal         Orbital     91.8              45 67.1                  NaN                       NaN    NaN  相容
+1625869323125093888    否定：too large scan angle signal         Orbital     90.7              55   53                  NaN                       NaN    NaN  相容

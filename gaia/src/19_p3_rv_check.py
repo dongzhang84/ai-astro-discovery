@@ -19,7 +19,7 @@ def kepE(M, e):
     return E
 c = pd.read_csv('data/bh_two_body_orbit.csv').set_index('source_id')
 rows = []
-for d in sorted(glob.glob('data/p3/*')):
+for d in sorted(glob.glob('data/p3/[0-9]*')):
     sid = int(os.path.basename(d)); f = f'{d}/EPOCH_PARAMETERS_RVS_SINGLE.xml'
     if sid not in c.index or not (c.loc[sid].refute_reason == 'inconsistent with RV' or (c.loc[sid].confidence_level == 1 and c.loc[sid].solution_type == 'Orbital')):
         continue
@@ -48,5 +48,15 @@ for d in sorted(glob.glob('data/p3/*')):
                      s偏离σ=(s - 1) / ss, chi2_自由s=chi2, chi2_s等于1=chi2_s1, chi2_常数=chi2_const, 结论='不相容' if bad else '相容'))
 T = pd.DataFrame(rows); T.to_csv('results/p3/rv_check.csv', index=False, float_format='%.5g')
 cm = pd.crosstab(T.官方, T.结论, margins=True)
-txt = f'混淆矩阵（行：官方，列：我们）：\n{cm.to_string()}\n\n' + T.to_string(index=False, float_format=lambda v: f'{v:.4g}') + '\n'
+# 约定检验：BH3、BH12、BH26（AstroSpectroSB1，RVS 数据在 results/p2/<名>_rv.csv）用同一预测，s 应为 1
+val = []
+cn = c.dropna(subset=['gaia_black_hole_name']).reset_index().set_index('gaia_black_hole_name')
+for nm in ['BH3', 'BH12', 'BH26']:
+    r = cn.loc['Gaia-' + nm]; R = pd.read_csv(f'results/p2/{nm}_rv.csv'); e, w = r.eccentricity, np.radians(r.arg_periastron)
+    K = 2 * np.pi * r.semi_major_axis / (r.parallax - r.tentative_parallax_bias) * np.sin(np.radians(r.inclination)) * AU_KM / (r.period * DAY_S * np.sqrt(1 - e ** 2))
+    E = kepE(2 * np.pi * (R.time_jd.values - (J2017_5 + r.t_periastron)) / r.period, e)
+    nu = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(E / 2), np.sqrt(1 - e) * np.cos(E / 2)); vp = K * (np.cos(nu + w) + e * np.cos(w))
+    ev = R.rv_err_kms.values; X = np.c_[np.ones_like(vp), vp] / ev[:, None]; x, *_ = np.linalg.lstsq(X, R.rv_kms.values / ev, rcond=None)
+    val.append(f'{nm}：K 预测 {K:.2f} km/s，s = {x[1]:.3f} ± {np.sqrt(np.linalg.inv(X.T @ X)[1, 1]):.3f}')
+txt = f'混淆矩阵（行：官方，列：我们）：\n{cm.to_string()}\n\n' + T.to_string(index=False, float_format=lambda v: f'{v:.4g}') + '\n\n约定检验（应为 s≈1）：\n' + '\n'.join(val) + '\n'
 open('results/p3/rv_check.txt', 'w').write(txt); print(txt)

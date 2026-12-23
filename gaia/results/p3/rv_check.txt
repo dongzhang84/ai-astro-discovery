@@ -1,0 +1,36 @@
+混淆矩阵（行：官方，列：我们）：
+结论      不相容  无 RVS 数据  有效视向速度少于 5 次  All
+官方                                      
+可靠        0        15             3   18
+视向速度否定    3         2             0    5
+All       3        17             3   23
+
+          source_id     官方  n_rv           结论   K预测  预测峰峰  rv误差中位数        s      s误差   s偏离σ  chi2_自由s  chi2_s等于1  chi2_常数
+1107730481491145216     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+1648924329612859264 视向速度否定    34          不相容 139.9 276.6    4.167   0.1055 0.009449 -94.67     137.5       9099    262.2
+1857856724589659776     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+1967933059893033472     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+2047645660063606144     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+2078568806098099840     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+ 269409795101728128     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+3454703849879783936     可靠     0 有效视向速度少于 5 次   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+3799849517726932864 视向速度否定    25          不相容 128.5 252.7     7.83 -0.01101  0.02636 -38.36     33.77       1505    33.94
+4103755493819511168     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+4235627310590648832     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+4254464831022874240 视向速度否定     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+4379829841110312704 视向速度否定    26          不相容 52.64 104.2   0.9224  0.00607 0.003202 -310.4     71.94  9.642e+04    75.53
+4631221011454900864     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+4649839827835173120     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+4794771545020267136     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+ 482419939396318208     可靠     0 有效视向速度少于 5 次   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+4967649197068254080     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+5318768172295153664     可靠     2 有效视向速度少于 5 次   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+5370984769776187008     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+5599968713481553664     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+5842914917272391424     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+ 674249224830802432 视向速度否定     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+
+约定检验（应为 s≈1）：
+BH3：K 预测 56.53 km/s，s = 1.001 ± 0.009
+BH12：K 预测 38.95 km/s，s = 0.971 ± 0.016
+BH26：K 预测 27.80 km/s，s = 0.977 ± 0.039
