@@ -48,3 +48,12 @@ Phase 2 的采样结果在 `data/large/p2_*_chain.csv.gz`（不进 git，`src/11
 `data/p3/<source_id>/` 下的原始 XML 不进 git：VOTable 里 base64 编码的数组被 GitHub 推送保护误判为 Dropbox 令牌，推送被拒。`data/p3/answer/` 的 CSV 进 git。
 
 DataLink 服务器 2026-12-23 上午反复断开连接（curl 直连也一样），TAP 正常；下载脚本都会跳过已有文件，重跑即可补下。
+
+## Phase 3 补：批量下载库（2026-12-23）
+
+| 文件 | 内容 | 来源 | 怎么下载 | 进 git |
+| --- | --- | --- | --- | --- |
+| `data/p3/<source_id>/bulk_ea.parquet`、`bulk_fl.parquet`、`bulk_rv.parquet` | 逐次天体测量（G<16 的 Golden Sample）、NSS 标记、RVS 逐次视向速度，只含该源的行 | `https://gaia-dr4.eu-1.cdn77-storage.com/Gaia/gdr4/`（`cdn.gea.esac.esa.int` 的存储后端） | `src/28_p3_bulk_fetch.py 产品 source_id ...` | 否（重跑可得） |
+| `data/p3/bulk_index/*_sizes.txt` | 三个产品的文件清单（库里的 `_data_file_sizes.txt`），用来定位分区 | 同上 | curl | 是 |
+
+和 DataLink 同一源的文件逐行比较过，内容相同（1625869323125093888 的天体测量 107 行、标记 81 行）。比 DataLink 快得多（每个源 1–10 秒），DataLink 不稳时优先用。逐次天体测量只有 G<16 的源。

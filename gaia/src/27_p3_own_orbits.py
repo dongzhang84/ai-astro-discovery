@@ -1,5 +1,6 @@
 """Phase 3 补：用我们自己的流程，只从逐次数据拟合轨道，不读任何发表的轨道参数。读候选表只为了知道每个源的解类型和否定理由。
 用法（在 gaia/ 下）：OMP_NUM_THREADS=1 nice -n 19 .venv/bin/python -I src/27_p3_own_orbits.py
+数据：DataLink 的 XML，或批量库的 parquet（src/28_p3_bulk_fetch.py，内容逐行相同）。
 天体测量解（Orbital、AstroSpectroSB1；按 NSS 标记挑过境，标记只用来选数据）：
   周期网格 10 天到 3 倍跨度，对数 3000 点；e 0–0.9 步长 0.15；M0 每 30°；每点对 5 个天体测量参数 + 4 个 Thiele–Innes 常数线性最小二乘。
   从最佳格点对 (P, e, M0) 做 Nelder–Mead，线性参数每步重解（剖面 χ²）。
@@ -20,6 +21,15 @@ J = 2457936.875
 c = pd.read_csv('data/bh_two_body_orbit.csv')
 R = ['inconsistent with RV', 'eclipsing', 'too large scan angle signal', 'implausibly large eccentricity', 'no astrometric signal', 'luminous companion']
 S = c[c.refute_reason.isin(R)]
+
+def read_epoch(d, xml, bulk):
+    """先读 DataLink 的 XML，没有就读批量库取的 parquet（src/28_p3_bulk_fetch.py）。"""
+    if os.path.exists(f'{d}/{xml}.xml'): return p2._df(Table.read(f'{d}/{xml}.xml'))
+    if os.path.exists(f'{d}/bulk_{bulk}.parquet'):
+        import pyarrow.parquet as pq
+        t = pq.read_table(f'{d}/bulk_{bulk}.parquet').to_pandas()
+        if len(t): return t
+    raise FileNotFoundError(2, 'missing', f'{d}/{xml}.xml')
 
 def chi2_lin(D, y, sig):
     Dw = D / sig[:, None]; x, *_ = np.linalg.lstsq(Dw, y / sig, rcond=None); return np.sum((y / sig - Dw @ x) ** 2), x, Dw
@@ -83,11 +93,11 @@ for _, r in S.iterrows():
     sid = int(r.source_id); d = f'data/p3/{sid}'
     try:
         if r.solution_type == 'SB1':
-            T = Table.read(f'{d}/EPOCH_PARAMETERS_RVS_SINGLE.xml').to_pandas()
+            T = read_epoch(d, 'EPOCH_PARAMETERS_RVS_SINGLE', 'rv')
             T = T[T.rv_validity_flag.astype(bool)].dropna(subset=['radial_velocity', 'radial_velocity_error'])
             o = fit_sb1(T.obs_time_rv.values + 2455197.5, T.radial_velocity.values, T.radial_velocity_error.values)
         else:
-            a = p2._df(Table.read(f'{d}/EPOCH_ASTROMETRY.xml')); fl = p2._df(Table.read(f'{d}/EPOCH_FLAGS_NSS.xml'))
+            a = read_epoch(d, 'EPOCH_ASTROMETRY', 'ea'); fl = read_epoch(d, 'EPOCH_FLAGS_NSS', 'fl')
             b = create_binned_epoch_astrometry_from_nss_flags(a, fl[fl.solution_type == r.solution_type])
             A = pd.DataFrame({'time_jd': b.time_jd, 'pos_al_mas': b.pos_al, 'pos_al_err_mas': b.pos_al_err,
                               'scan_angle_rad': np.asarray(b.scan_angle, float), 'parallax_factor_al': b.parallax_factor})
@@ -97,6 +107,7 @@ for _, r in S.iterrows():
     o.update(source_id=sid, solution_type=r.solution_type, refute_reason=r.refute_reason); rows.append(o)
     print(f'{sid} {r.solution_type:15s} P={o["P"]:.3f}（网格 {o["P_grid"]:.3f}） e={o["e"]:.3f} N={o["n"]}', flush=True)
 O = pd.DataFrame(rows)
+if O.empty: print('没有可拟合的源'); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == '--check':
     print(O.drop(columns=['refute_reason']).to_string()); sys.exit()
 O.to_csv('results/p3/own_orbits.csv', index=False, float_format='%.8g')

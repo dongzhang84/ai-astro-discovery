@@ -12,3 +12,6 @@ pandas==3.1.2
 scipy==1.18.1
 spleaf==2.1.20
 nsstools-dr4 @ git+https://gitlab.obspm.fr/gaia/nsstools-dr4.git@4983d337da3a3e7fc7212af7008fa665ea6da601
+aiohttp==3.14.5
+fsspec==2026.9.0
+pyarrow==27.0.0

@@ -1,0 +1,31 @@
+P 在 3σ 内一致：26/28
+
+          source_id                             理由              类型   P自己   P官方        P差σ     e自己     e官方   a0自己   a0官方   i自己   i官方    ω自己   ω官方   K自己   K官方   P一致
+2008435215663552640                      eclipsing         Orbital 178.1 178.1    0.05502  0.2802  0.2786 0.2248 0.2248 86.95 87.01   26.4 26.14   NaN   NaN  True
+5593826360487373696                      eclipsing         Orbital 299.1 299.1    0.04508  0.3064  0.3042 0.3482 0.3492 88.67 88.73  215.1 35.76   NaN   NaN  True
+5606657871648966016                      eclipsing             SB1 71.65  71.6     0.9761  0.1567  0.1309    NaN    NaN   NaN   NaN  66.93 60.55 84.43 81.28  True
+5983723702088571392                      eclipsing         Orbital   172   172  -0.005624  0.1281  0.1235 0.5918 0.5907 69.34 69.54  214.6 30.28   NaN   NaN  True
+6071092098645364224                      eclipsing         Orbital 198.9 198.9    0.01077 0.09926 0.09872 0.5535  0.553 92.58 92.59  356.1 178.9   NaN   NaN  True
+4205040580748199936 implausibly large eccentricity AstroSpectroSB1  4922  2367      8.976    0.99  0.9868  3.172  3.305 123.6   101  281.1   284   NaN   NaN False
+ 166309345680003328           inconsistent with RV         Orbital  36.8  36.8    -0.1052  0.4284  0.5062 0.7936 0.8166 72.62 73.18  70.93   262   NaN   NaN  True
+ 674249224830802432           inconsistent with RV         Orbital 41.93 41.93      0.031  0.7738  0.7665 0.5576 0.5543 80.35 80.49   97.2 276.6   NaN   NaN  True
+1638362558356168832           inconsistent with RV         Orbital 90.11 90.08     0.1335  0.2455  0.2637 0.3786  0.377 58.22 57.75  94.26 92.85   NaN   NaN  True
+1648924329612859264           inconsistent with RV         Orbital 25.44 25.44   -0.01791  0.5553  0.5606 0.3637 0.3661 68.78 68.42  356.8 358.2   NaN   NaN  True
+2153852126724671872           inconsistent with RV         Orbital 99.74 99.74  -0.008647  0.3503  0.3487 0.2143 0.2137 58.13 57.99  279.3 99.11   NaN   NaN  True
+2154197991850898048           inconsistent with RV         Orbital  4527 32.02  1.817e+05    0.99   0.627  18.88 0.1557 93.64 77.28   86.3 147.9   NaN   NaN False
+2598065441503476992           inconsistent with RV         Orbital 18.79 18.79     0.6834    0.99  0.7387  1.126 0.2815    89 85.82   85.4 81.75   NaN   NaN  True
+3799849517726932864           inconsistent with RV         Orbital 41.96 41.96    0.02946  0.4124  0.4085  1.272  1.276 99.72 99.73  311.4 311.2   NaN   NaN  True
+4038268512507689600           inconsistent with RV         Orbital 19.34 19.34     0.1051  0.3631  0.3713 0.2117 0.2135 66.75 67.51  2.147 359.9   NaN   NaN  True
+4076167338344762624           inconsistent with RV         Orbital 17.19 17.19  -0.001415  0.2583  0.2587 0.2802 0.2802 92.25 92.25 0.4141 180.4   NaN   NaN  True
+4196042005770177280           inconsistent with RV         Orbital  25.2  25.2  0.0007121  0.5817  0.5816 0.3189 0.3189 94.17 94.17  92.64 92.62   NaN   NaN  True
+4254464831022874240           inconsistent with RV         Orbital 83.65 83.65   0.005165 0.04876 0.04861 0.3933 0.3933 31.07 31.07  69.19 249.3   NaN   NaN  True
+4379829841110312704           inconsistent with RV         Orbital 156.8 157.1    -0.5241  0.4694  0.4377 0.6022 0.5796 57.86 55.93  26.13 202.8   NaN   NaN  True
+4767114601334275328           inconsistent with RV         Orbital 31.96 31.96    -0.0341  0.2902  0.3002 0.6563 0.6587 108.9 108.6   29.8 208.1   NaN   NaN  True
+5480537187783842688           inconsistent with RV         Orbital 93.85 93.85  0.0001357  0.3099  0.3098 0.1614 0.1614 113.4 113.4  284.5 104.4   NaN   NaN  True
+6729921974248772480           inconsistent with RV         Orbital 26.42 26.42    -0.1021  0.8357  0.7791  0.719 0.6519 78.99 79.77  323.2 327.8   NaN   NaN  True
+2170359438392059776             luminous companion             SB1 49.22 49.22     0.2714       0 0.02942    NaN    NaN   NaN   NaN  283.2 56.22 81.01 80.65  True
+ 440950243448389760          no astrometric signal             SB1  2104  2104  1.294e-07  0.1143  0.1143    NaN    NaN   NaN   NaN  5.528 5.528 41.92 41.92  True
+5329670139338426752          no astrometric signal             SB1  1946  1947   -0.02673  0.2221   0.221    NaN    NaN   NaN   NaN  19.95 20.29 69.12 69.12  True
+5885805285333049856          no astrometric signal             SB1  2226  2226 -6.595e-06  0.1202  0.1202    NaN    NaN   NaN   NaN  21.07 21.07 69.87 69.87  True
+1625869323125093888    too large scan angle signal         Orbital 90.69  90.7   -0.03789   0.206  0.2061 0.5442 0.5478 56.61 56.85  80.77 260.5   NaN   NaN  True
+3026648717467471872    too large scan angle signal         Orbital 89.83 89.86    -0.2145  0.1372  0.1419 0.3445 0.3437 117.3 117.4  247.5 68.32   NaN   NaN  True

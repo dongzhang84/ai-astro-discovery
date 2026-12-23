@@ -1,9 +1,9 @@
 """Phase 3 补：自己拟合轨道要用的逐次数据。
   天体测量解的源（视向速度否定 16、食双星 4、扫描角 3、偏心率 1）：EPOCH_ASTROMETRY、EPOCH_FLAGS_NSS
   SB1 解的源（无天体测量信号 3、伴星发光 1、食双星 1）和视向速度否定的 16 个：EPOCH_PARAMETERS_RVS_SINGLE
-用法（在 gaia/ 下）：nice -n 19 .venv/bin/python -I src/26_p3_dl_own.py。已有的跳过；可反复重跑补下。
+用法（在 gaia/ 下）：nice -n 19 .venv/bin/python -I src/26_p3_dl_own.py [--reverse]。已有的跳过；可反复重跑补下。
 """
-import os, time, zipfile
+import os, sys, time, zipfile
 import pandas as pd
 from astroquery.gaia import Gaia
 c = pd.read_csv('data/bh_two_body_orbit.csv')
@@ -15,6 +15,7 @@ for _, r in S.iterrows():
     if r.solution_type == 'SB1': jobs.append((sid, 'EPOCH_PARAMETERS_RVS_SINGLE'))
     else: jobs += [(sid, 'EPOCH_ASTROMETRY'), (sid, 'EPOCH_FLAGS_NSS')]
     if r.refute_reason == 'inconsistent with RV': jobs.append((sid, 'EPOCH_PARAMETERS_RVS_SINGLE'))
+if '--reverse' in sys.argv: jobs = jobs[::-1]   # 第二个进程从另一头下，避免撞车
 for k, (sid, rt) in enumerate(jobs):
     out = f'data/p3/{sid}'; os.makedirs(out, exist_ok=True); dst = f'{out}/{rt}.xml'
     if os.path.exists(dst): continue
