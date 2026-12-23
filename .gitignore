@@ -19,3 +19,5 @@ gaia/latex/*.fls
 gaia/latex/*.fdb_latexmk
 gaia/latex/*.xdv
 gaia/latex/*.synctex.gz
+gaia/latex/*.bbl
+gaia/latex/*.blg

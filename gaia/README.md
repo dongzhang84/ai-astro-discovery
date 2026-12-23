@@ -2,7 +2,7 @@
 
 目标：用 Gaia DR4 公开数据，独立复现官方找到的双星中的暗黑洞，再看官方没做到的地方。总计划和阶段划分见 [proposal](../docs/proposal_v1.md)；具体做法、公式和每一步的结果写在 LaTeX 工作文档 [`latex/gaia_calc.pdf`](latex/gaia_calc.pdf)（中文，xelatex；源文件 `latex/gaia_calc.tex`，照 classical_particles 的 `calc_numerical.tex`），一个阶段一章。这里只放进度。记录用中文，要公开时再改英文。
 
-参考论文：Gaia Collaboration, Mazeh et al. 2026，*Gaia Data Release 4: Dormant black holes discovered in binaries*，arXiv [2612.04279](https://arxiv.org/abs/2612.04279)（本地 `refs/2612.04279v1.pdf`，不进 git）。下文简称“论文”。
+主要参考文献：Gaia Collaboration, Mazeh et al. (2026)，*Gaia Data Release 4: Dormant black holes discovered in binaries*，A&A 已接收，arXiv [2612.04279](https://arxiv.org/abs/2612.04279)（本地 `refs/2612.04279v1.pdf`，不进 git）。工作文档的文献库在 `latex/refs.bib`。
 
 ## 文件夹
 

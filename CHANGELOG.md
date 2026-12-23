@@ -4,6 +4,7 @@
 
 ## 2026-12-22
 
+- **工作文档改用正规引用**：`gaia_calc.tex` 里的“论文”全部改为作者-年份引用（natbib），主要文献写作 Gaia Collaboration, Mazeh et al. (2026)。新增 `gaia/latex/refs.bib`，8 条，信息来自其参考文献表和 arXiv 摘要页。补引了 BH1、BH2、BH3 的发现文章，Wang et al. (2024)，Müller-Horn et al. (2025)，以及 DR4 后的外部工作 Zhao et al. (2026)、Srivastava (2026)。6 页，无 Overfull。
 - **Gaia 文档改用 LaTeX 工作文档**：照 classical_particles 的 `calc_numerical.tex`，新开 `gaia/latex/gaia_calc.tex`（中文，xelatex，5 页），一个阶段一章。第 1 章出发点（论文做了什么、没做什么、我们的思路、各阶段与论文的关系），第 2 章 Phase 0（第 1 步结果搬入），附录为程序表。逐步的 Markdown 记录停用，`gaia/notes/01-候选表核对.md` 删除；README 只留入口和进度；DATA.md、用时表、本文件保留。
 - **Gaia Phase 0 第 1 步：核对 126 条记录和表名**。新建 `gaia/`（README、数据清单 DATA.md、notes、src、results、data）。档案表 `gaiadr4.bh_two_body_orbit` 正好 126 行；26 个可靠候选和论文表 1 一一对上，周期、偏心率一致。分类计数 可靠 26 / 不确定 29 / 否定 71。一处不一致：论文说两个偏心率 > 0.98 的联合轨道被否定，档案里只有一个是否定，另一个是不确定。见工作文档 [`gaia/latex/gaia_calc.pdf`](gaia/latex/gaia_calc.pdf) 2.1 节。
 
