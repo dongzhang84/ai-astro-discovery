@@ -9,7 +9,7 @@ SB1 解（只有 RVS 逐次视向速度，rv_validity_flag 为真）：
   周期网格 2 天到 3 倍跨度，对数 4000 点；e 0–0.9 步长 0.1；M0 每 20°；v = γ + a cos ν + b sin ν 线性；再 Nelder–Mead。
   K = √(a²+b²)，ω = atan2(−b, a)。
 时间：t_periastron 相对 J2017.5（JD 2457936.875），和候选表同约定，方便后面的检验脚本直接替换。
-输出：results/p3/own_orbits.csv（每源一行）；results/p3/own_orbits_table.csv（候选表的副本，轨道列换成我们的值，未拟合的源删掉）
+输出：results/p3/own_orbits.csv（每源一行，含 P、e 的误差）；results/p3/own_orbit_samples.csv.gz（天体测量解每源 300 组轨道样本，用于误差传播）；results/p3/own_orbits_table.csv（候选表的副本，轨道列换成我们的值，未拟合的源删掉）
 """
 import sys, os
 import numpy as np, pandas as pd
@@ -55,13 +55,38 @@ def fit_astro(A):
     r = minimize(f, best[1], method='Nelder-Mead', options=dict(xatol=1e-7, fatol=1e-6, maxiter=4000))
     P, e, M0 = r.x[0], float(np.clip(r.x[1], 0, 0.99)), r.x[2]
     ch, x, Dw = chi2_lin(astro_design(A, P, e, M0), w, sw); C = np.linalg.inv(Dw.T @ Dw)
-    Ac, Fc, Bc, Gc = x[5:9]                                   # Δδ = A X + F Y，Δα* = B X + G Y
+    g = geo(x)
+    o = dict(P=P, e=e, tp=-M0 * P / (2 * np.pi) % P, **g, plx_err=np.sqrt(C[4, 4]), chi2=ch, n=len(w), chi2_grid=best[0], P_grid=best[1][0], omega_ambiguous=True)
+    # 轨道参数误差（给视向速度检验传播用）：剖面 χ² 对 (P, e, M0) 的 Hessian（有限差分）→ 协方差；χ²/自由度 > 1 时放大。
+    # 抽 NSAMP 组 (P, e, M0)，每组重解线性参数并按其协方差再抽一次，换算成 a0、i、ω、视差。
+    dof = max(len(w) - 12, 1); scale = max(1.0, ch / dof); q0 = np.array([P, e, M0])
+    h = np.array([P * 1e-5, 2e-3, 2e-3]); H = np.zeros((3, 3))
+    def fq(q): return chi2_lin(astro_design(A, q[0], np.clip(q[1], 0, 0.99), q[2]), w, sw)[0]
+    for i in range(3):
+        for j in range(3):
+            ei, ej = np.eye(3)[i] * h[i], np.eye(3)[j] * h[j]
+            H[i, j] = (fq(q0 + ei + ej) - fq(q0 + ei - ej) - fq(q0 - ei + ej) + fq(q0 - ei - ej)) / (4 * h[i] * h[j])
+    try:
+        Cq = np.linalg.inv(H / 2) * scale; assert np.all(np.linalg.eigvalsh(Cq) > 0); o['hess_ok'] = True
+    except Exception:
+        Cq = np.diag((h * 10) ** 2); o['hess_ok'] = False
+    o['P_err'], o['e_err'] = np.sqrt(Cq[0, 0]), np.sqrt(Cq[1, 1])
+    rng = np.random.default_rng(1); smp = []
+    for qq in rng.multivariate_normal(q0, Cq, NSAMP):
+        ee = float(np.clip(qq[1], 0, 0.99)); _, xx, Dw2 = chi2_lin(astro_design(A, qq[0], ee, qq[2]), w, sw)
+        xx = rng.multivariate_normal(xx, np.linalg.inv(Dw2.T @ Dw2) * scale)
+        smp.append(dict(P=qq[0], e=ee, tp=-qq[2] * qq[0] / (2 * np.pi), **geo(xx)))
+    return o, pd.DataFrame(smp)
+
+NSAMP = 300
+def geo(x):
+    """线性解 → 几何参数。Δδ = A X + F Y，Δα* = B X + G Y。"""
+    Ac, Fc, Bc, Gc = x[5:9]
     p, q = np.hypot(Ac + Gc, Bc - Fc), np.hypot(Ac - Gc, Bc + Fc)
     a0, ci = (p + q) / 2, (p - q) / (p + q)
     wpO, wmO = np.arctan2(Bc - Fc, Ac + Gc), np.arctan2(-Bc - Fc, Ac - Gc)
     om, Om = (wpO + wmO) / 2, (wpO - wmO) / 2
-    return dict(P=P, e=e, tp=-M0 * P / (2 * np.pi) % P, omega=np.degrees(om) % 360, Omega=np.degrees(Om) % 180, inc=np.degrees(np.arccos(ci)),
-                a0=a0, plx=x[4], plx_err=np.sqrt(C[4, 4]), chi2=ch, n=len(w), chi2_grid=best[0], P_grid=best[1][0], omega_ambiguous=True)
+    return dict(omega=np.degrees(om) % 360, Omega=np.degrees(Om) % 180, inc=np.degrees(np.arccos(ci)), a0=a0, plx=x[4])
 
 def rv_design(t, P, e, M0):
     E = p2.kepler_E(M0 + 2 * np.pi * (t - J) / P, e); nu = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(E / 2), np.sqrt(1 - e) * np.cos(E / 2))
@@ -88,7 +113,7 @@ if len(sys.argv) > 1 and sys.argv[1] == '--check':   # 验证模式：对已知�
         d = f'data/p3/{sid}' if os.path.exists(f'data/p3/{sid}') else arg
         print(sid, st, '官方：', dict(P=r.period, e=r.eccentricity, tp=r.t_periastron, omega=r.arg_periastron, inc=r.inclination, a0=r.semi_major_axis, plx=r.parallax, K=r.semi_amplitude_primary))
     S = pd.DataFrame([dict(source_id=int(a.split(':')[0]), solution_type=a.split(':')[1], refute_reason='check') for a in sys.argv[2:]])
-rows = []
+rows = []; samples = []
 for _, r in S.iterrows():
     sid = int(r.source_id); d = f'data/p3/{sid}'
     try:
@@ -101,7 +126,7 @@ for _, r in S.iterrows():
             b = create_binned_epoch_astrometry_from_nss_flags(a, fl[fl.solution_type == r.solution_type])
             A = pd.DataFrame({'time_jd': b.time_jd, 'pos_al_mas': b.pos_al, 'pos_al_err_mas': b.pos_al_err,
                               'scan_angle_rad': np.asarray(b.scan_angle, float), 'parallax_factor_al': b.parallax_factor})
-            o = fit_astro(A)
+            o, smp = fit_astro(A); smp['source_id'] = sid; samples.append(smp)
     except FileNotFoundError as ex:
         print(f'{sid}：缺数据 {os.path.basename(ex.filename or "")}', flush=True); continue
     o.update(source_id=sid, solution_type=r.solution_type, refute_reason=r.refute_reason); rows.append(o)
@@ -111,6 +136,7 @@ if O.empty: print('没有可拟合的源'); sys.exit()
 if len(sys.argv) > 1 and sys.argv[1] == '--check':
     print(O.drop(columns=['refute_reason']).to_string()); sys.exit()
 O.to_csv('results/p3/own_orbits.csv', index=False, float_format='%.8g')
+pd.concat(samples).to_csv('results/p3/own_orbit_samples.csv.gz', index=False, float_format='%.8g')
 # 候选表副本：轨道列换成我们的值
 T = c.set_index('source_id').loc[O.source_id].copy()
 for _, o in O.iterrows():

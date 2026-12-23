@@ -5,8 +5,9 @@
   预测：K = 2π a1 sin i / (P √(1−e²))，a1 = a0 / ϖ_corr（暗伴星：可见星绕质心的轨道 = 光心轨道；与 M1 无关），
         v_pred(t) = K [cos(ν+ω) + e cos ω]，ν 由发表的 P、e、t_periastron（相对 J2017.5 = JD 2457936.875）算。
   拟合：v = γ + s · v_pred（γ、s 自由，加权线性最小二乘）。暗伴星应有 s = 1。
-  另拟合常数模型 v = γ，看视向速度有没有变化。
-  判断：|s − 1| > 3σ_s，或者预测振幅明显而视向速度没有变化（s 与 0 相容、与 1 不相容）→ 不相容。
+  误差：s 的测量误差，加上轨道参数误差传播来的部分（300 组轨道样本各算一次 s 取标准差），平方和开方。
+  只有天体测量的解（Orbital）ω、Ω 同加 180° 不可分，s = −1 同样相容，所以看 |s|；AstroSpectroSB1 有视向速度定符号，看 s。
+  判断：偏离 1 超过 3 倍总误差 → 不相容。另拟合常数模型 v = γ，看视向速度有没有变化。
 只用 rv_validity_flag 为真的点。输出 results/p3/rv_check.csv、rv_check.txt
 """
 import os, glob
@@ -20,6 +21,27 @@ def kepE(M, e):
     for _ in range(80): E -= (E - e * np.sin(E) - M) / (1 - e * np.cos(E))
     return E
 c = pd.read_csv(CAND).set_index('source_id')
+NS = 300
+def s_fit(q, bias, jd, v, ev):
+    """给定轨道参数，预测暗伴星时的视向速度曲线，拟合 v = γ + s·v_pred。"""
+    e, P, w, inc = q['e'], q['P'], np.radians(q['omega']), np.radians(q['inc'])
+    K = 2 * np.pi * q['a0'] / (q['plx'] - bias) * np.sin(inc) * AU_KM / (P * DAY_S * np.sqrt(1 - e ** 2))
+    E = kepE(2 * np.pi * (jd - (J2017_5 + q['tp'])) / P, e)
+    nu = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(E / 2), np.sqrt(1 - e) * np.cos(E / 2)); vp = K * (np.cos(nu + w) + e * np.cos(w))
+    X = np.c_[np.ones_like(vp), vp] / ev[:, None]; y = v / ev; x, *_ = np.linalg.lstsq(X, y, rcond=None)
+    return x[1], np.sqrt(np.linalg.inv(X.T @ X)[1, 1]), K, vp, np.sum((y - X @ x) ** 2)
+OWN_SMP = pd.read_csv('results/p3/own_orbit_samples.csv.gz') if OWN else None
+def orbit_samples(sid, r):
+    """轨道样本：自己的轨道用 27_p3_own_orbits.py 的样本（Hessian 协方差）；发表轨道按候选表各参数的误差独立抽样（表里没有这些量的相关系数）。"""
+    if OWN:
+        return OWN_SMP[OWN_SMP.source_id == sid].to_dict('records')
+    rng = np.random.default_rng(sid & 0xFFFFFFFF); out = []
+    for _ in range(NS):
+        out.append(dict(P=r.period + r.period_error * rng.standard_normal(), e=float(np.clip(r.eccentricity + r.eccentricity_error * rng.standard_normal(), 0, 0.999)),
+                        tp=r.t_periastron + r.t_periastron_error * rng.standard_normal(), omega=r.arg_periastron + r.arg_periastron_error * rng.standard_normal(),
+                        inc=r.inclination + r.inclination_error * rng.standard_normal(), a0=r.semi_major_axis + r.semi_major_axis_error * rng.standard_normal(),
+                        plx=r.parallax + np.hypot(r.parallax_error, 0.007) * rng.standard_normal()))
+    return out
 rows = []
 for d in sorted(glob.glob('data/p3/[0-9]*')):
     sid = int(os.path.basename(d)); f = f'{d}/EPOCH_PARAMETERS_RVS_SINGLE.xml'
@@ -34,20 +56,17 @@ for d in sorted(glob.glob('data/p3/[0-9]*')):
     if len(t) < 5:
         rows.append(dict(source_id=sid, 官方=group, n_rv=len(t), 结论='有效视向速度少于 5 次')); continue
     jd = t.obs_time_rv.values + 2455197.5; v = t.radial_velocity.values; ev = t.radial_velocity_error.values
-    plxc = r.parallax - r.tentative_parallax_bias; a1 = r.semi_major_axis / plxc
-    e, P, w, inc = r.eccentricity, r.period, np.radians(r.arg_periastron), np.radians(r.inclination)
-    K = 2 * np.pi * a1 * np.sin(inc) * AU_KM / (P * DAY_S * np.sqrt(1 - e ** 2))
-    E = kepE(2 * np.pi * (jd - (J2017_5 + r.t_periastron)) / P, e)
-    nu = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(E / 2), np.sqrt(1 - e) * np.cos(E / 2))
-    vp = K * (np.cos(nu + w) + e * np.cos(w))
-    X = np.c_[np.ones_like(vp), vp] / ev[:, None]; y = v / ev
-    x, *_ = np.linalg.lstsq(X, y, rcond=None); cov = np.linalg.inv(X.T @ X)
-    s, ss = x[1], np.sqrt(cov[1, 1]); chi2 = np.sum((y - X @ x) ** 2)
-    chi2_s1 = np.sum(((v - vp - np.average(v - vp, weights=ev ** -2)) / ev) ** 2)
+    nominal = dict(P=r.period, e=r.eccentricity, tp=r.t_periastron, omega=r.arg_periastron, inc=r.inclination, a0=r.semi_major_axis, plx=r.parallax)
+    s, ss, K, vp, chi2 = s_fit(nominal, r.tentative_parallax_bias, jd, v, ev)
+    # 轨道参数误差的传播：对每组轨道样本重算 s，σ_轨道 = 样本 s 的标准差；总误差 σ = √(σ_s² + σ_轨道²)
+    sm = orbit_samples(sid, r); s_k = np.array([s_fit(q, r.tentative_parallax_bias, jd, v, ev)[0] for q in sm])
+    s_orb = np.std(s_k) if len(s_k) else np.nan; st = np.hypot(ss, s_orb)
+    absmode = r.solution_type != 'AstroSpectroSB1'      # 只有天体测量的解：ω、Ω 同加 180° 不可分，s = −1 同样相容，只看 |s|
+    dev = (abs(s) - 1) / st if absmode else (s - 1) / st
     chi2_const = np.sum(((v - np.average(v, weights=ev ** -2)) / ev) ** 2)
-    bad = (abs(abs(s) - 1) > 3 * ss) if OWN else (abs(s - 1) > 3 * ss)   # 自己的天体测量轨道 ω 有 180° 模糊，只看 |s|
-    rows.append(dict(source_id=sid, 官方=group, n_rv=len(t), K预测=K, 预测峰峰=np.ptp(vp), rv误差中位数=np.median(ev), s=s, s误差=ss,
-                     s偏离σ=(s - 1) / ss, chi2_自由s=chi2, chi2_s等于1=chi2_s1, chi2_常数=chi2_const, 结论='不相容' if bad else '相容'))
+    rows.append(dict(source_id=sid, 官方=group, 解类型=r.solution_type, n_rv=len(t), K预测=K, 预测峰峰=np.ptp(vp), rv误差中位数=np.median(ev),
+                     s=s, s测量误差=ss, s轨道误差=s_orb, 判据='|s|' if absmode else 's', 偏离σ=dev, chi2=chi2, chi2_常数=chi2_const,
+                     结论='不相容' if abs(dev) > 3 else '相容'))
 T = pd.DataFrame(rows); T.to_csv(f'results/p3/rv_check{SUF}.csv', index=False, float_format='%.5g')
 cm = pd.crosstab(T.官方, T.结论, margins=True)
 # 约定检验：BH3、BH12、BH26（AstroSpectroSB1，RVS 数据在 results/p2/<名>_rv.csv）用同一预测，s 应为 1

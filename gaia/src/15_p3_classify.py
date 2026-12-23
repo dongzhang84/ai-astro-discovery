@@ -2,6 +2,7 @@
 
 用法（在 gaia/ 下）：.venv/bin/python -I src/15_p3_classify.py
 标准：P 和 a0 的自助法分布，16% 和 84% 分位都在发表值 ± 3.5σ（发表误差）以内 → 可靠。
+精修失败的重抽（14_p3_bootstrap.py 里 refined=False，P 只有网格值、a0 为空）不用，P 和 a0 用同一组样本。
 发表值、误差和官方判断来自候选表 data/bh_two_body_orbit.csv（这一步才读）。
 另记两个诊断量：自助法里 P 落在原始数据 P ±5% 内的比例（看多峰），以及 P 分布 16–84% 宽度与发表误差之比。
 输出：results/p3/classify.csv、results/p3/classify.txt
@@ -13,7 +14,7 @@ c = pd.read_csv('data/bh_two_body_orbit.csv').set_index('source_id')
 rows = []
 for f in sorted(glob.glob('results/p3/boot_*.csv')):
     sid = int(os.path.basename(f)[5:-4]); B = pd.read_csv(f); r = c.loc[sid]
-    b = B[B.rep > 0]; P0 = B.P.iloc[0]
+    b = B[(B.rep > 0) & B.refined]; P0 = B.P.iloc[0]   # 精修失败的重抽从 P 和 a0 里一起去掉，两者用同一组样本
     pP = np.percentile(b.P, [16, 84]); pa = np.nanpercentile(b.a0, [16, 84])
     okP = all(abs(x - r.period) <= 3.5 * r.period_error for x in pP)
     oka = all(abs(x - r.semi_major_axis) <= 3.5 * r.semi_major_axis_error for x in pa)
