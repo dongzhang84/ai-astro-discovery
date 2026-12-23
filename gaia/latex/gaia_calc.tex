@@ -15,9 +15,9 @@
 \emergencystretch=3em
 \renewcommand{\arraystretch}{1.25}
 \newcommand{\Msun}{M_\odot}
-% 等宽的表名、字段名，下划线后允许断行
+% 等宽的表名、字段名、路径，下划线后和 \/ 处允许断行
 \newcommand{\sidus}{\textunderscore\allowbreak}
-\newcommand{\sid}[1]{{\ttfamily\let\_\sidus #1}}
+\newcommand{\sid}[1]{{\ttfamily\let\_\sidus\def\/{/\allowbreak}#1}}
 % 主要参考文献 Gaia Collaboration, Mazeh et al. (2026)：作者署名为合作组加第一作者，按 A&A 的写法手工给出
 \newcommand{\Mazeh}{Gaia Collaboration, Mazeh et al.\ (\citeyear{GaiaMazeh2026})}
 
@@ -29,7 +29,7 @@
 \maketitle
 
 \begin{abstract}
-本文是 Gaia 项目的工作文档，一个阶段写一章，写论文时从这里取材。主要参考文献是随 DR4 发表的暗黑洞目录 \Mazeh：从 DR4 双星轨道解中选出 126 个候选，其中 26 个可靠，包括 Gaia BH1、BH2、BH3。我们先独立复现已知黑洞，再分析官方的不确定和被否定候选，最后判断官方搜索之外哪里值得搜。目前完成 Phase 0 第 1 步：档案表 \sid{gaiadr4.bh\_two\_body\_orbit} 正好 126 行，26 个可靠候选与其表 1 一一对应，周期和偏心率一致；被否定的原因与其第 2 节逐项对上；只有一个源的分类与其正文不符。
+本文是 Gaia 项目的工作文档，一个阶段写一章，写论文时从这里取材。主要参考文献是随 DR4 发表的暗黑洞目录 \Mazeh：从 DR4 双星轨道解中选出 126 个候选，其中 26 个可靠，包括 Gaia BH1、BH2、BH3。我们先独立复现已知黑洞，再分析官方的不确定和被否定候选，最后判断官方搜索之外哪里值得搜。目前完成 Phase 0 第 1、2 步。第 1 步：档案表 \sid{gaiadr4.bh\_two\_body\_orbit} 正好 126 行，26 个可靠候选与其表 1 一一对应，周期和偏心率一致；被否定的原因与其第 2 节逐项对上；只有一个源的分类与其正文不符。第 2 步：BH3 的逐次天体测量可以匿名下载；官方工具 nsstools-dr4 能按官方解的标记把它合并成 52 次过境，轨道拟合工具 kepmodel 能直接读入并拟合。
 \end{abstract}
 
 \tableofcontents
@@ -154,7 +154,24 @@ Phase 4--5 & 可探测性分析，扩展搜索 & 超出其范围\\
 
 \subsection{第 2 步：工具}\label{sec:p0-2}
 
-未开始。
+2026-12-22，用时约 15 分钟。脚本 \sid{src\/02\_tools\_check.py}，版本记在 \sid{gaia\/requirements.txt}。环境 \sid{gaia/.venv}（Python 3.15.2）。
+
+\paragraph{逐次数据怎么取。} 逐次数据不在 TAP 表里，要通过 DataLink 按 \sid{source\_id} 取。astroquery 0.4.12 的 \sid{Gaia.load\_data} 支持 DR4 的产品类型，其中我们要用的是 \sid{EPOCH\_ASTROMETRY}（逐次天体测量）、\sid{EPOCH\_FLAGS\_NSS}（NSS 解用了哪些过境和 CCD）和 \sid{EPOCH\_PARAMETERS\_RVS\_SINGLE}（逐次视向速度）。匿名下载可以，不需要账号。档案目前很慢（网页提示性能问题，ESA 在排查），单个源一种产品要 25--50 秒，直接请求 DataLink 网址曾超时。
+
+\paragraph{逐次天体测量的格式。} BH3 的 \sid{EPOCH\_ASTROMETRY} 有 77 行，一行是一次过境（视场扫过一次）；一次过境中星像依次经过约 10 个 CCD（SM 和 AF1--AF9），所以位置、误差、时间、是否被 AGIS 采用等列都是长度约 10 的数组。主要的列：\sid{obs\_time\_tcb}（TCB 时间，单位纳秒），\sid{scan\_pos\_angle}（扫描角，度），\sid{centroid\_pos\_al}（沿扫描方向的位置，mas，相对参考点 \sid{ra0}、\sid{dec0}），\sid{centroid\_pos\_error\_al}，\sid{parallax\_factor\_al}，\sid{used\_by\_agis\_al}。Gaia 只在沿扫描方向测得准，所以拟合用的是一维的沿扫描位置，不是二维坐标。
+
+\paragraph{官方工具 nsstools-dr4。} Gaia NSS 团队随 DR4 发布的 Python 包（Panuzzo、Leclerc、Dsilva、Arenou、Faes、Babusiaux、Holl；\url{https://gitlab.obspm.fr/gaia/nsstools-dr4}，CC BY-NC-SA 4.0，我们用提交 \sid{4983d33}）。它把逐 CCD 的测量按过境合并成一个点，并能按 \sid{EPOCH\_FLAGS\_NSS} 只取官方解用过的过境和 CCD，复原官方解的输入，这正是 \Mazeh{} 2.4 节重新拟合时用的工具。它自带的下载函数要求 ESA 账号，我们改为自己用 astroquery 匿名下载，再调用它的合并函数，不需要账号。BH3 的结果：\sid{EPOCH\_FLAGS\_NSS} 中只有一个解（\sid{AstroSpectroSB1}），用了 52 次过境的天体测量和 17 次视向速度；按官方标记合并得 52 个点，位置误差中位数 0.030 mas；按现行过滤条件重新合并只得 43 个点（工具说明里写明现行条件与 DR4 当时不同）。Phase 1 用按官方标记合并的 52 个点，并另做现行条件的对照。
+
+\paragraph{轨道拟合工具。} 计划书列了三个候选：
+\begin{itemize}
+\item kepmodel（Delisle，Python，EUPL 1.2，版本 1.0.9）：有天体测量模型 \sid{AstroModel}，输入就是时间、沿扫描位置和扫描角，采用 Gaia 的约定 $s=\cos\psi\,\Delta\delta+\sin\psi\,\Delta\alpha^*$；还有天体测量加视向速度的联合模型 \sid{AstroRvModel}，正对应 BH3 的解类型。已装好并测试（见下）。
+\item Octofitter（Julia）：有 DR4 逐次天体测量的观测类型 \sid{GaiaDR4AstromObs} 和 BH3 教程，但教程按发布前的预览数据写，社区反馈过格式不一致（时间单位、数组列、扫描角单位），扫描角单位的错误已修。要装 Julia 并预编译，比较耗 CPU，未装。
+\item orvara：基于 Hipparcos--Gaia 加速度目录和 htof，没找到支持 DR4 逐次天体测量的说明，不选。
+\end{itemize}
+
+\paragraph{连通测试。} 把 nsstools 合并好的 52 个点交给 kepmodel：先拟合五个标准天体测量参数（位置、自行、视差），残差均方根 6.3 mas，远大于 0.03 mas 的误差，说明有很强的轨道信号；再从一个任意的起始周期（1000 天，故意不用 BH3 的周期）加一个开普勒轨道，拟合能跑，$\chi^2$ 下降约 $3.5\times10^4$ 倍。这只说明数据和工具接得上，数值不作为结果；正式拟合在 Phase 1，届时从周期图出发、不用官方参数作初值。
+
+\paragraph{遇到的问题。} spleaf 要求时间递增，合并后的表按过境编号排序，需先按时间排序。kepmodel 的误差要用 spleaf 的噪声项（\sid{term.Error}）传入。
 
 \subsection{第 3 步：BH3 的逐次数据}\label{sec:p0-3}
 
@@ -173,6 +190,7 @@ Phase 4--5 & 可探测性分析，扩展搜索 & 超出其范围\\
 脚本 & 内容\\
 \midrule
 \sid{01\_bh\_table.py} & 下载 \sid{bh\_two\_body\_orbit} 全表和字段说明，按判定和解类型计数，统计否定原因，与 \Mazeh{} 表 1 逐行比较（第 \ref{sec:p0-1} 节）。只用标准库和 \sid{curl}、\sid{pdftotext}，约 10 秒\\
+\sid{02\_tools\_check.py} & 匿名下载 BH3 的 \sid{EPOCH\_ASTROMETRY}、\sid{EPOCH\_FLAGS\_NSS} 到临时目录；用 nsstools 按过境合并；交给 kepmodel 试拟合（第 \ref{sec:p0-2} 节）。约 1 分钟，主要是下载\\
 \bottomrule
 \end{tabular}
 \end{center}

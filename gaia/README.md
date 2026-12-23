@@ -14,6 +14,8 @@
 | `notes/用时.md` | 每步用时 | 是 |
 | `src/` | 脚本，编号和步骤对应 | 是 |
 | `results/` | 小的结果表和图 | 是 |
+| `requirements.txt` | 环境 `gaia/.venv` 的包版本 | 是 |
+| `ext/` | 外部代码（官方 nsstools-dr4 的克隆） | 否 |
 | `data/` | 下载的数据。小文件进 git；大文件放 `data/large/`，不进 git，按 `DATA.md` 重新下载 | 小的进 |
 
 ## Phase 0：熟悉 DR4 数据，搭环境
@@ -23,7 +25,7 @@
 | 步 | 内容 | 状态 |
 | --- | --- | --- |
 | 1 | 读论文，核对 126 条记录的分类和档案表名 | 完成（2026-12-22），工作文档 2.1 节 |
-| 2 | 装 astroquery 和一两个轨道拟合工具（orvara、Octofitter、kepmodel 中选），确认支持 DR4 逐次数据格式 | 未开始 |
+| 2 | 装 astroquery 和一两个轨道拟合工具（orvara、Octofitter、kepmodel 中选），确认支持 DR4 逐次数据格式 | 完成（2026-12-22）：astroquery、官方 nsstools-dr4、kepmodel；Octofitter 待定。工作文档 2.2 节 |
 | 3 | 下载 BH3 的逐次天体测量和视向速度 | 未开始 |
 
-第 1 步的结果见工作文档第 2.1 节。
+第 1、2 步的结果见工作文档第 2.1、2.2 节。
