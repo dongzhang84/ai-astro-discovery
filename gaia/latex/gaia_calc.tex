@@ -29,7 +29,7 @@
 \maketitle
 
 \begin{abstract}
-本文是 Gaia 项目的工作文档，一个阶段写一章，写论文时从这里取材。主要参考文献是随 DR4 发表的暗黑洞目录 \Mazeh：从 DR4 双星轨道解中选出 126 个候选，其中 26 个可靠，包括 Gaia BH1、BH2、BH3。我们先独立复现已知黑洞，再分析官方的不确定和被否定候选，最后判断官方搜索之外哪里值得搜。目前完成 Phase 0 第 1、2 步。第 1 步：档案表 \sid{gaiadr4.bh\_two\_body\_orbit} 正好 126 行，26 个可靠候选与其表 1 一一对应，周期和偏心率一致；被否定的原因与其第 2 节逐项对上；只有一个源的分类与其正文不符。第 2 步：BH3 的逐次天体测量可以匿名下载；官方工具 nsstools-dr4 能按官方解的标记把它合并成 52 次过境，轨道拟合工具 kepmodel 能直接读入并拟合。
+本文是 Gaia 项目的工作文档，一个阶段写一章，写论文时从这里取材。主要参考文献是随 DR4 发表的暗黑洞目录 \Mazeh：从 DR4 双星轨道解中选出 126 个候选，其中 26 个可靠，包括 Gaia BH1、BH2、BH3。我们先独立复现已知黑洞，再分析官方的不确定和被否定候选，最后判断官方搜索之外哪里值得搜。目前完成 Phase 0 第 1、2 步。第 1 步：档案表 \sid{gaiadr4.bh\_two\_body\_orbit} 正好 126 行，26 个可靠候选与其表 1 一一对应，周期和偏心率一致；被否定的原因与其第 2 节逐项对上；只有一个源的分类与其正文不符。第 2 步：BH3 的逐次天体测量可以匿名下载；官方工具 nsstools-dr4 能按官方解的标记把它合并成 52 次过境，轨道拟合工具 kepmodel 能直接读入并拟合，Octofitter 也能读入。
 \end{abstract}
 
 \tableofcontents
@@ -165,11 +165,11 @@ Phase 4--5 & 可探测性分析，扩展搜索 & 超出其范围\\
 \paragraph{轨道拟合工具。} 计划书列了三个候选：
 \begin{itemize}
 \item kepmodel（Delisle，Python，EUPL 1.2，版本 1.0.9）：有天体测量模型 \sid{AstroModel}，输入就是时间、沿扫描位置和扫描角，采用 Gaia 的约定 $s=\cos\psi\,\Delta\delta+\sin\psi\,\Delta\alpha^*$；还有天体测量加视向速度的联合模型 \sid{AstroRvModel}，正对应 BH3 的解类型。已装好并测试（见下）。
-\item Octofitter（Julia）：有 DR4 逐次天体测量的观测类型 \sid{GaiaDR4AstromObs} 和 BH3 教程，但教程按发布前的预览数据写，社区反馈过格式不一致（时间单位、数组列、扫描角单位），扫描角单位的错误已修。要装 Julia 并预编译，比较耗 CPU，未装。
+\item Octofitter（Julia，版本 9.1.0）：有 DR4 逐次天体测量的观测类型 \sid{GaiaDR4AstromObs}，要求每行一个观测，列为 \sid{epoch}（MJD）、\sid{scan\_pos\_angle}（度）、\sid{parallax\_factor\_al}、\sid{centroid\_pos\_al}、\sid{centroid\_pos\_error\_al}。它的 BH3 教程按发布前的预览数据写，社区反馈过格式不一致（时间单位、数组列、扫描角单位），扫描角单位的错误已修。2026-12-23 装好：用 juliaup 装 Julia 1.13.5，在 \sid{gaia/julia/} 建独立环境（\sid{Project.toml}、\sid{Manifest.toml} 进 git），装 Octofitter、CSV、DataFrames；预编译限 4 个并行任务、低优先级，402 个依赖用时 1.7 分钟。它的文档目录自带一份 BH3 逐次数据（\sid{gaia\_bh3\_epoch\_astrometry.csv}，来自 \citealt{GaiaPanuzzo2024}），我们不用它作输入，只用自己从 DR4 档案下载的数据。
 \item orvara：基于 Hipparcos--Gaia 加速度目录和 htof，没找到支持 DR4 逐次天体测量的说明，不选。
 \end{itemize}
 
-\paragraph{连通测试。} 把 nsstools 合并好的 52 个点交给 kepmodel：先拟合五个标准天体测量参数（位置、自行、视差），残差均方根 6.3 mas，远大于 0.03 mas 的误差，说明有很强的轨道信号；再从一个任意的起始周期（1000 天，故意不用 BH3 的周期）加一个开普勒轨道，拟合能跑，$\chi^2$ 下降约 $3.5\times10^4$ 倍。这只说明数据和工具接得上，数值不作为结果；正式拟合在 Phase 1，届时从周期图出发、不用官方参数作初值。
+\paragraph{连通测试。} 把 nsstools 合并好的 52 个点交给 kepmodel：先拟合五个标准天体测量参数（位置、自行、视差），残差均方根 6.3 mas，远大于 0.03 mas 的误差，说明有很强的轨道信号；再从一个任意的起始周期（1000 天，故意不用 BH3 的周期）加一个开普勒轨道，拟合能跑，$\chi^2$ 下降约 $3.5\times10^4$ 倍。这只说明数据和工具接得上，数值不作为结果；正式拟合在 Phase 1，届时从周期图出发、不用官方参数作初值。同样 52 个点写成 Octofitter 的格式后，\sid{GaiaDR4AstromObs} 能建成，过境数、时间跨度（MJD 56994--58819）和误差中位数与 nsstools 的输出一致。注意 nsstools 输出的扫描角是弧度，Octofitter 9 要度，转换时已处理。Phase 1 用 kepmodel 做主拟合，Octofitter 做独立的交叉检验。
 
 \paragraph{遇到的问题。} spleaf 要求时间递增，合并后的表按过境编号排序，需先按时间排序。kepmodel 的误差要用 spleaf 的噪声项（\sid{term.Error}）传入。
 
@@ -190,7 +190,8 @@ Phase 4--5 & 可探测性分析，扩展搜索 & 超出其范围\\
 脚本 & 内容\\
 \midrule
 \sid{01\_bh\_table.py} & 下载 \sid{bh\_two\_body\_orbit} 全表和字段说明，按判定和解类型计数，统计否定原因，与 \Mazeh{} 表 1 逐行比较（第 \ref{sec:p0-1} 节）。只用标准库和 \sid{curl}、\sid{pdftotext}，约 10 秒\\
-\sid{02\_tools\_check.py} & 匿名下载 BH3 的 \sid{EPOCH\_ASTROMETRY}、\sid{EPOCH\_FLAGS\_NSS} 到临时目录；用 nsstools 按过境合并；交给 kepmodel 试拟合（第 \ref{sec:p0-2} 节）。约 1 分钟，主要是下载\\
+\sid{02\_tools\_check.py} & 匿名下载 BH3 的 \sid{EPOCH\_ASTROMETRY}、\sid{EPOCH\_FLAGS\_NSS} 到临时目录；用 nsstools 按过境合并；交给 kepmodel 试拟合；写出 Octofitter 格式的文件（第 \ref{sec:p0-2} 节）。约 1 分钟，主要是下载\\
+\sid{02\_octofitter\_check.jl} & 读入 \sid{02\_tools\_check.py} 写出的 Octofitter 格式文件，建 \sid{GaiaDR4AstromObs}（第 \ref{sec:p0-2} 节）。用 \sid{julia --project=julia} 运行，约 4 秒\\
 \bottomrule
 \end{tabular}
 \end{center}

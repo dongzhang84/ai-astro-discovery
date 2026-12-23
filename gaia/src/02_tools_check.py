@@ -7,6 +7,8 @@
   2. 用 nsstools-dr4 按 EPOCH_FLAGS_NSS 把逐 CCD 的测量合并成逐次过境，复原官方解用的输入。
   3. 把合并后的数据交给 kepmodel 的 AstroModel：先拟合五个天体测量参数，再从一个任意的起始周期（1000 天，
      不是 BH3 的周期）加一个开普勒轨道，确认拟合能跑。这里的数值不作为结果。
+  4. 把合并后的数据写成 Octofitter 的输入格式（<临时目录>/bh3_binned_for_octofitter.csv；扫描角由弧度转为度），
+     再运行 julia --project=julia src/02_octofitter_check.jl <该文件>。
 """
 import sys, os, time
 import numpy as np, pandas as pd
@@ -41,3 +43,9 @@ m.fit_lin(); c0 = m.chi2()
 print(f'kepmodel 五参数拟合：残差均方根 {np.std(m.residuals()):.2f} mas')
 m.add_keplerian_from_period(1000.0); m.fit()
 print(f'kepmodel 加开普勒轨道（起始周期 1000 天）：拟合能跑，chi2 下降 {c0 / m.chi2():.0f} 倍')
+
+d = pd.DataFrame({'transit_id': np.asarray(b.transit_id)[o], 'epoch': np.asarray(b.time_jd)[o] - 2400000.5,
+                  'scan_pos_angle': np.degrees(psi), 'parallax_factor_al': pf, 'centroid_pos_al': s, 'centroid_pos_error_al': e,
+                  'ra0': np.asarray(b.ra0)[o], 'dec0': np.asarray(b.dec0)[o]})
+d.to_csv(os.path.join(out, 'bh3_binned_for_octofitter.csv'), index=False)
+print('写出 Octofitter 输入：', os.path.join(out, 'bh3_binned_for_octofitter.csv'))
