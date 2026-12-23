@@ -1,0 +1,21 @@
+混淆矩阵（行：官方，列：按规则）：
+规则   不确定  可靠  All
+官方               
+不确定   27   2   29
+可靠     0  26   26
+All   27  28   55
+
+规则理由分布（官方不确定的）：
+规则理由
+M2min≤2M1          15
+M2min≤2M1；fMa<3     5
+缺 M1                4
+                    2
+M2<3                1
+fMa<3               1
+缺 M1；fMa<3          1
+
+不一致的：
+          source_id gaia_black_hole_name solution_type       m1  m2  m2_lower  mass_function_astro  special_solution_flag  官方 规则 规则理由
+5864966688135985920                  NaN           SB1 2.913424 NaN  6.101640                  NaN                  False 不确定 可靠     
+2922533968571295488                  NaN           SB1 2.422243 NaN  5.399473                  NaN                  False 不确定 可靠     
