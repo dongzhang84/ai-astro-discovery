@@ -1,9 +1,9 @@
 混淆矩阵（行：官方，列：我们）：
 结论      不相容  无 RVS 数据  有效视向速度少于 5 次  All
 官方                                      
-可靠        0         9             9   18
-视向速度否定   10         6             0   16
-All      10        15             9   34
+可靠        0         8            10   18
+视向速度否定   11         5             0   16
+All      11        13            10   34
 
           source_id     官方  n_rv           结论   K预测  预测峰峰  rv误差中位数        s      s误差   s偏离σ  chi2_自由s  chi2_s等于1  chi2_常数
 1107730481491145216     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
@@ -27,7 +27,7 @@ All      10        15             9   34
 4235627310590648832     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
 4254464831022874240 视向速度否定     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
 4379829841110312704 视向速度否定    26          不相容 52.64 104.2   0.9224  0.00607 0.003202 -310.4     71.94  9.642e+04    75.53
-4631221011454900864     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+4631221011454900864     可靠     2 有效视向速度少于 5 次   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
 4649839827835173120     可靠     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
 4767114601334275328 视向速度否定     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
 4794771545020267136     可靠     0 有效视向速度少于 5 次   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
@@ -39,7 +39,7 @@ All      10        15             9   34
 5599968713481553664     可靠     0 有效视向速度少于 5 次   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
 5842914917272391424     可靠     0 有效视向速度少于 5 次   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
 6729921974248772480 视向速度否定    18          不相容 154.5 245.7    2.022   0.0139 0.006395 -154.2     57.83  2.384e+04    62.55
- 674249224830802432 视向速度否定     0     无 RVS 数据   NaN   NaN      NaN      NaN      NaN    NaN       NaN        NaN      NaN
+ 674249224830802432 视向速度否定    29          不相容 161.2 300.6    4.898 -0.02301  0.01098 -93.15     27.83       8705    32.22
 
 约定检验（应为 s≈1）：
 BH3：K 预测 56.53 km/s，s = 1.001 ± 0.009
