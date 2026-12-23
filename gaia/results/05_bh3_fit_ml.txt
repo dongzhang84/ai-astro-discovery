@@ -1,0 +1,19 @@
+初值（网格最佳 P=4435 天，e=0.75，M0=340°；其余由 kepmodel 线性方法）：P=4435, assini=16.13, M0=5.934, e=0.75, omega=1.374, i=1.916, bigomega=2.377
+阶段 1（抖动固定为 0）：χ²_天体测量 = 71.5，χ²_视向速度 = 19.0
+阶段 2（放开抖动）：χ²_天体测量 = 55.8（52 点），χ²_视向速度 = 17.6（17 点），lnL = -49.00
+Parameter                        Value     Error       
+astro.lin.ra                    3.5560  ±  0.0509      
+astro.lin.dec                   2.7733  ±  0.0657      
+astro.lin.pmra                -28.4286  ±  0.0606      
+astro.lin.pmdec              -155.0304  ±  0.0951      
+astro.lin.plx                  1.66642  ±  0.00817     
+rv.lin.offset                  -357037  ±  412         
+kep.bh.P                        4082.4  ±  77.3        
+kep.bh.assini                   14.924  ±  0.226       
+kep.bh.M0 [deg]                338.646  ±  0.420       
+kep.bh.e                       0.72282  ±  0.00393     
+kep.bh.omega [deg]              77.971  ±  0.134       
+kep.bh.i [deg]                110.5767  ±  0.0877      
+kep.bh.bigomega [deg]          136.151  ±  0.112       
+astro.cov.jit.sig              0.01608  ±  0.00723     
+rv.cov.jit.sig                     358  ±  1077        
