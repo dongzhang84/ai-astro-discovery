@@ -1,0 +1,2 @@
+source_id,model_type,frequency,derived_primary_ecl_depth,derived_primary_ecl_phase,derived_secondary_ecl_depth,derived_secondary_ecl_phase,geom_model_cosine_half_period_amplitude,classification_score,g_signal_to_noise
+2154197991850898048,TWOGAUSSIANS_WITH_ELLIPSOIDAL_ON_ECLIPSE1,0.29077050443590846,1.9455429,0.7555407,0.18136966,0.25482368,0.025470695,0.99957687,257.6215
