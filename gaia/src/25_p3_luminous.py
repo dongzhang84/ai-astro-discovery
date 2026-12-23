@@ -1,5 +1,5 @@
 """Phase 3：复现“伴星发光”否定（2170359438392059776，SB1，P≈49.2 天）。读候选表的 SB1 轨道（比较阶段）。
-用法（在 gaia/ 下）：.venv/bin/python -I src/25_p3_luminous.py
+用法（在 gaia/ 下；加 --own 则用 src/27_p3_own_orbits.py 自己拟合的轨道，输出加 _own）：.venv/bin/python -I src/25_p3_luminous.py
 做法：逐次天体测量（nsstools 默认过滤、按过境分箱）；固定 SB1 的 P、e、近心点时刻，线性拟合 5 个天体测量参数 + Thiele–Innes 常数。
   由 Thiele–Innes 求光心轨道 a0 和倾角：p = √((A+G)²+(B−F)²) = a0(1+cos i)，q = √((A−G)²+(B+F)²) = a0(1−cos i)。
   暗伴星：光心轨道 = 可见星轨道，a0/ϖ_corr 应等于 a1 = K P √(1−e²) / (2π sin i)。比值 (a0/ϖ_corr)/a1 < 1 说明伴星发光（光心被拉向质心）。
@@ -10,8 +10,9 @@ import numpy as np, pandas as pd
 from astropy.table import Table
 sys.path.insert(0, 'src/lib'); import p2
 from nsstoolsdr4.astroproc import create_binned_epoch_astrometry
+OWN = '--own' in sys.argv; CAND = 'results/p3/own_orbits_table.csv' if OWN else 'data/bh_two_body_orbit.csv'; SUF = '_own' if OWN else ''
 AU_KM, DAY_S, J2017_5 = 1.495978707e8, 86400.0, 2457936.875
-c = pd.read_csv('data/bh_two_body_orbit.csv'); r = c[c.refute_reason == 'luminous companion'].iloc[0]; sid = int(r.source_id)
+c = pd.read_csv(CAND); r = c[c.refute_reason == 'luminous companion'].iloc[0]; sid = int(r.source_id)
 b = create_binned_epoch_astrometry(p2._df(Table.read(f'data/p3/{sid}/EPOCH_ASTROMETRY.xml')))
 t = np.asarray(b.time_jd, float); w = np.asarray(b.pos_al, float); sw = np.asarray(b.pos_al_err, float)
 psi = np.asarray(b.scan_angle, float); s, co = np.sin(psi), np.cos(psi); pf = np.asarray(b.parallax_factor, float); ta = (t - J2017_5) / 365.25
@@ -34,4 +35,4 @@ txt = (f'{sid}（SB1，P={P:.2f} 天，K={r.semi_amplitude_primary:.1f} km/s）�
        f'  光心 a0 = {a0:.3f} mas（16–84%：{np.percentile(a0s, 16):.3f}–{np.percentile(a0s, 84):.3f}），cos i = {ci:.2f}，'
        f'a1 sin i = {a1sini:.3f} AU，ϖ_corr = {plxc:.3f} mas\n'
        f'  (a0/ϖ)/a1 = {q50:.2f}（16–84%：{q16:.2f}–{q84:.2f}）；暗伴星应为 1；小于 1 → 光心被发光伴星拉向质心。\n')
-open('results/p3/luminous.txt', 'w').write(txt); print(txt)
+open(f'results/p3/luminous{SUF}.txt', 'w').write(txt); print(txt)

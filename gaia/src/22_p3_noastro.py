@@ -1,5 +1,5 @@
 """Phase 3：复现“没有天体测量信号”否定（3 个 SB1 源，Be 星，P≈2000 天）。读候选表的 SB1 轨道（比较阶段）。
-用法（在 gaia/ 下）：.venv/bin/python -I src/22_p3_noastro.py
+用法（在 gaia/ 下；加 --own 则用 src/27_p3_own_orbits.py 自己拟合的轨道，输出加 _own）：.venv/bin/python -I src/22_p3_noastro.py
 做法：
   预测：伴星暗时光心轨道 = 可见星轨道，角半长轴 a0 ≥ a1 sin i · ϖ，a1 sin i = K P √(1−e²) / 2π（与 M1 无关）。
   测量：逐次天体测量用 nsstools 默认流程过滤并按过境分箱（没有 NSS 天体测量解，所以不用 NSS 标记）。
@@ -12,11 +12,12 @@ import numpy as np, pandas as pd
 from astropy.table import Table
 sys.path.insert(0, 'src/lib'); import p2
 from nsstoolsdr4.astroproc import create_binned_epoch_astrometry
+OWN = '--own' in sys.argv; CAND = 'results/p3/own_orbits_table.csv' if OWN else 'data/bh_two_body_orbit.csv'; SUF = '_own' if OWN else ''
 AU_KM, DAY_S, J2017_5 = 1.495978707e8, 86400.0, 2457936.875
 def a0_of(A, B, F, G):
     u = (A ** 2 + B ** 2 + F ** 2 + G ** 2) / 2; v = A * G - B * F
     return np.sqrt(u + np.sqrt(np.maximum(u ** 2 - v ** 2, 0)))
-c = pd.read_csv('data/bh_two_body_orbit.csv'); rng = np.random.default_rng(1)
+c = pd.read_csv(CAND); rng = np.random.default_rng(1)
 out = []
 for _, r in c[c.refute_reason == 'no astrometric signal'].iterrows():
     sid = int(r.source_id)
@@ -42,4 +43,4 @@ for _, r in c[c.refute_reason == 'no astrometric signal'].iterrows():
     out.append(f'{sid}：N={n} 次过境；单星模型约化 χ² = {chi1 / (n - 5):.2f}；加轨道后 Δχ² = {chi1 - chi2:.1f}（4 个自由度）\n'
                f'    测得 a0 = {a0:.3f} mas，95% 上限 {np.percentile(a0s, 95):.3f} mas；'
                f'暗伴星预测 a0 ≥ a1 sin i·ϖ = {a1sini:.2f} AU × {r.parallax:.3f} mas = {pred:.2f} mas；预测下限 / 测得上限 = {pred / np.percentile(a0s, 95):.0f}')
-txt = '\n'.join(out) + '\n'; open('results/p3/noastro.txt', 'w').write(txt); print(txt)
+txt = '\n'.join(out) + '\n'; open(f'results/p3/noastro{SUF}.txt', 'w').write(txt); print(txt)
