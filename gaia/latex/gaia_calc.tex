@@ -29,7 +29,7 @@
 \maketitle
 
 \begin{abstract}
-本文是 Gaia 项目的工作文档，一个阶段写一章，写论文时从这里取材。主要参考文献是随 DR4 发表的暗黑洞目录 \Mazeh：从 DR4 双星轨道解中选出 126 个候选，其中 26 个可靠，包括 Gaia BH1、BH2、BH3。我们先独立复现已知黑洞，再分析官方的不确定和被否定候选，最后判断官方搜索之外哪里值得搜。Phase 0 已完成。第 1 步：档案表 \sid{gaiadr4.bh\_two\_body\_orbit} 正好 126 行，26 个可靠候选与其表 1 一一对应，周期和偏心率一致；被否定的原因与其第 2 节逐项对上；只有一个源的分类与其正文不符。第 2 步：BH3 的逐次天体测量可以匿名下载；官方工具 nsstools-dr4 能按官方解的标记把它合并成 52 次过境，轨道拟合工具 kepmodel 能直接读入并拟合，Octofitter 也能读入。第 3 步：BH3 的 52 次过境天体测量和 17 次视向速度已下载并整理成 Phase 1 的输入；与 2024 年预发布数据相比，扣掉参考点偏移后位置一致，视向速度完全相同。
+本文是 Gaia 项目的工作文档，一个阶段写一章，写论文时从这里取材。主要参考文献是随 DR4 发表的暗黑洞目录 \Mazeh：从 DR4 双星轨道解中选出 126 个候选，其中 26 个可靠，包括 Gaia BH1、BH2、BH3。我们先独立复现已知黑洞，再分析官方的不确定和被否定候选，最后判断官方搜索之外哪里值得搜。Phase 0 已完成，Phase 1 进行中。第 1 步：档案表 \sid{gaiadr4.bh\_two\_body\_orbit} 正好 126 行，26 个可靠候选与其表 1 一一对应，周期和偏心率一致；被否定的原因与其第 2 节逐项对上；只有一个源的分类与其正文不符。第 2 步：BH3 的逐次天体测量可以匿名下载；官方工具 nsstools-dr4 能按官方解的标记把它合并成 52 次过境，轨道拟合工具 kepmodel 能直接读入并拟合，Octofitter 也能读入。第 3 步：BH3 的 52 次过境天体测量和 17 次视向速度已下载并整理成 Phase 1 的输入；与 2024 年预发布数据相比，扣掉参考点偏移后位置一致，视向速度完全相同。
 \end{abstract}
 
 \tableofcontents
@@ -112,7 +112,7 @@ Phase 4--5 & 可探测性分析，扩展搜索 & 超出其范围\\
 
 \paragraph{分类计数。} 表 \ref{tab:counts}。否定或不可靠的 71 个，原因是：bad bootstrap 41，inconsistent with RV 16，eclipsing 5，too large scan angle signal 3，no astrometric signal 3，implausibly large eccentricity 1，refuted in literature 1，luminous companion 1。
 
-\begin{table}[h]
+\begin{table}[!tbp]
 \centering
 \caption{档案中 126 个候选按判定和解类型计数。}\label{tab:counts}
 \begin{tabular}{lrrrr}
@@ -132,7 +132,7 @@ Phase 4--5 & 可探测性分析，扩展搜索 & 超出其范围\\
 
 \paragraph{与第 2 节逐项对数。} \Mazeh{} 按三类轨道分别筛选，起点合计 126（表 \ref{tab:paper}）。档案按解类型是 100 / 7 / 19 而不是 103 / 8 / 15，因为 BH1、BH2、BH17（原为天体测量轨道）和 BH4（原为视向速度轨道）在 2.4 节重新做了联合拟合，档案中记为 \sid{AstroSpectroSB1}；表 1 的 Type 一栏仍是原类型。否定原因也对得上：天体测量轨道的 60 个不可靠 $=$ bad bootstrap 41 $+$ 与视向速度矛盾 16 $+$ 扫描角信号 3（其正文说 bootstrap 判为不可靠的 56 个中 15 个也与视向速度矛盾，$41+15=56$）；有食 5 $=$ 天体测量轨道 4 $+$ 视向速度轨道 1；HIP 15429 记为 refuted in literature（\citealt{MullerHorn2025} 已证认它是带 Be 伴星的剥离星）；视向速度轨道中 3 个无天体测量信号（档案注明是 Be 或 $\gamma$ Cas 型变星，与正文一致），1 个亮伴星（\sid{2170359438392059776}）。
 
-\begin{table}[h]
+\begin{table}[!tbp]
 \centering\small
 \caption{按 \Mazeh{} 第 2 节文字推出的计数。}\label{tab:paper}
 \begin{tabular}{p{0.3\textwidth}p{0.12\textwidth}p{0.08\textwidth}p{0.36\textwidth}}
@@ -183,7 +183,7 @@ Phase 4--5 & 可探测性分析，扩展搜索 & 超出其范围\\
 
 \paragraph{Phase 1 的输入。} \sid{results\/03\_bh3\_astrometry.csv}：nsstools-dr4 按 \sid{EPOCH\_FLAGS\_NSS} 合并的 52 次过境，即官方解的天体测量输入，JD 2456994.9--2458819.1（跨度 1824 天），误差中位数 0.030 mas。时间用质心时间 \sid{obs\_time\_tcb} $+$ \sid{obs\_time\_bary\_corr}，与 nsstools 一致。按现行过滤条件合并只得 43 次（\sid{results\/03\_bh3\_astrometry\_current\_filters.csv}），全部包含在 52 次之中。\sid{results\/03\_bh3\_rv.csv}：17 次视向速度，全部有效，全部被官方解采用，JD 2457010.1--2458800.6，$-404.7$ 到 $-290.3$ km/s，误差中位数 1.43 km/s；时间 \sid{obs\_time\_rv} 是自 J2010.0 起的天数，加 2455197.5 得 JD。图 \ref{fig:bh3data} 是原始数据。2018 年前后视向速度从约 $-290$ 降到约 $-405$ km/s，是近心点附近的快速变化。Gaia 的观测跨度不到 BH3 周期的一半，视向速度对定轨道很关键。
 
-\begin{figure}[h]
+\begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.8\textwidth]{../results/figs/03_bh3_data.png}
 \caption{Gaia BH3 的逐次数据：上图为 52 次过境的沿扫描位置（未扣除视差和自行），下图为 17 次 RVS 视向速度。没有画任何轨道。}\label{fig:bh3data}
@@ -204,6 +204,93 @@ Phase 4--5 & 可探测性分析，扩展搜索 & 超出其范围\\
 验收标准“能用 TAP 和 DataLink 取到 BH3 的逐次天体测量和逐次视向速度”已达到：两者都能匿名下载，原样存档，并整理成 Phase 1 的输入表。还欠：地面视向速度（\Mazeh{} 改进解用到的）没有取到；预发布与 DR4 时间约定差一个质心修正量的原因未查明。工具：astroquery 下载，nsstools-dr4 合并过境，kepmodel 做主拟合，Octofitter 做交叉检验。
 
 %======================================================================
+\section{Phase 1：独立复现 Gaia BH3}\label{sec:p1}
+%======================================================================
+
+验收标准：周期和质量与官方解在误差内一致，有完整误差分析。计划见 \sid{gaia\/README.md}。
+
+\subsection{原则}\label{sec:p1-rule}
+
+输入只用“题目”：第 \ref{sec:p0-3} 节整理的 52 次过境天体测量和 17 次 Gaia 视向速度。拟合脚本不读 \sid{data\/bh3\/answer\/}，也不用 \Mazeh{} 表 1 的轨道参数作初值；与官方结果的比较放在最后，单独的脚本（第 \ref{sec:p1-cmp} 节）。用到的外部量只有两个，都不是轨道解：视差零点修正 \sid{tentative\_parallax\_bias}（来自 \sid{gaia\_source}，$-0.0462$ mas），以及可见星质量 $M_1=0.81\pm0.05\,\Msun$（\Mazeh{} 表 1，来自恒星模型；轨道本身只能给出质量函数）。
+
+这不是盲测：做这一步的 AI 会话已经读过 \Mazeh{}，知道 BH3 的周期约 4400 天。我们能保证的只是拟合流程不以答案为输入：周期从网格搜索得出，初值从网格最佳点出发。
+
+\subsection{第 1 步：周期搜索}\label{sec:p1-1}
+
+固定周期 $P$、偏心率 $e$ 和参考历元 J2017.5（JD 2457936.0）的平近点角 $M_0$ 后，两类数据的模型都是线性的。沿扫描位置
+\begin{equation}
+w=\sin\psi\,(\Delta\alpha^*+\mu_{\alpha^*}\tau)+\cos\psi\,(\Delta\delta+\mu_\delta\tau)+\varpi f_\varpi+\cos\psi\,(AX+FY)+\sin\psi\,(BX+GY),
+\label{eq:wal}
+\end{equation}
+其中 $X=\cos E-e$，$Y=\sqrt{1-e^2}\sin E$，$E$ 是偏近点角，$A,B,F,G$ 是 Thiele--Innes 系数（Gaia 约定：轨道在赤纬方向的位移是 $AX+FY$，在赤经方向是 $BX+GY$），$f_\varpi$ 是视差因子。视向速度
+\begin{equation}
+v=\gamma'+c_1\cos\nu+c_2\sin\nu,\qquad c_1=K\cos\omega,\ c_2=-K\sin\omega,\ \gamma'=\gamma+Ke\cos\omega,
+\end{equation}
+$\nu$ 是真近点角。网格：$P$ 取 100--20000 天对数均匀 300 点，$e$ 取 0--0.95 步长 0.05，$M_0$ 每 $10^\circ$；每个格点对两类数据各做一次加权线性最小二乘，$\chi^2$ 相加。用时 7 秒（\sid{src\/04\_bh3\_period\_search.py}）。
+
+结果（图 \ref{fig:psearch}）：联合 $\chi^2$ 的最小值在 $P=4435$ 天、$e=0.75$、$M_0=340^\circ$。只用天体测量得到同一个周期，只用视向速度得 4357 天，两者独立指向同一处。约 2950 天和 9000 天的次小值 $\chi^2$ 高 50\% 以上，排除。没有轨道时五参数天体测量的 $\chi^2=2.5\times10^6$，加轨道后降到 373（52 点，9 参数），仍比按误差的预期大，说明误差偏小或有额外噪声，联合拟合中加抖动项。
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../results/figs/04_period_search.png}
+\caption{BH3 的周期搜索：每个周期上对 $e$、$M_0$ 取最小的 $\chi^2$。虚线是 Gaia 的观测跨度（1824 天）。}\label{fig:psearch}
+\end{figure}
+
+\subsection{第 2 步：kepmodel 联合拟合}\label{sec:p1-2}
+
+模型是 kepmodel 的 \sid{AstroRvModel}：天体测量和视向速度共用一个开普勒轨道，参数为 $P$、$a_1\sin i$（可见星绕质心轨道半长轴乘 $\sin i$，单位 AU）、$M_0$、$e$、$\omega$、$i$、$\Omega$，另有五个天体测量参数、系统速度 $\gamma$，以及两个抖动项（分别与天体测量和视向速度的误差平方相加）。两类数据通过视差联系：光心轨道的角半长轴 $a_0=a_1\varpi$，速度半振幅 $K_1=2\pi a_1\sin i/[P\sqrt{1-e^2}]$。
+
+初值的问题：kepmodel 自带的初值估计会自己解 $e$ 和 $M_0$，对 BH3 给出 $e\approx0.39$，从这里出发的拟合发散到 $P\approx37700$ 天，两个抖动项变得很大，把信号当成了噪声。改为固定用网格最佳点的 $P$、$e$、$M_0$，其余参数仍由 kepmodel 的线性方法给出；先把抖动固定为 0 拟合，再放开抖动。最大似然解：$\chi^2_{\rm 天体测量}=55.8$（52 点），$\chi^2_{\rm 视向速度}=17.6$（17 点），天体测量抖动 0.016 mas，视向速度抖动约 0.4 km/s（与零相容）。残差没有明显的结构（图 \ref{fig:bh3fit}）。
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{../results/figs/05_bh3_fit.png}
+\caption{BH3 联合拟合（后验中位数）。左：视向速度及残差。右上：沿扫描方向的轨道信号（数据减去五参数部分，红点为模型，与数据重合）；右下：天体测量残差。}\label{fig:bh3fit}
+\end{figure}
+
+\subsection{第 3、4 步：后验和推导量}\label{sec:p1-3}
+
+用 emcee 采样后验（\sid{src\/05\_bh3\_fit.py}）：均匀先验，$0\le e<0.99$，$0<i<\pi$，抖动非负；40 个 walker，6 万步，弃前 1 万步，稀释 20，得 10 万个样本，单核 162 秒；接受率 0.32，最大自相关时间 407 步，有效步数是它的 123 倍。第一次只跑了 2 万步，有效步数只有自相关时间的 46 倍，低于常用的 50 倍，所以加长；这是在和任何官方值比较之前做的。
+
+推导量：改正视差 $\varpi_{\rm corr}=\varpi-b$，$b$ 为 \sid{tentative\_parallax\_bias}，另加 7 $\mu$as 的高斯不确定度（同 \Mazeh{} 2.1 节）；$a_1=(a_1\sin i)/\sin i$；$a_0=a_1\varpi_{\rm corr}$；质量函数 $f_M=a_1^3/P^2$（AU、年、$\Msun$），伴星不发光时等于 $M_2^3/(M_1+M_2)^2$；对每个样本抽 $M_1\sim N(0.81,0.05)$ 解出 $M_2$。结果见表 \ref{tab:bh3post}（全部在 \sid{results\/05\_bh3\_posterior.csv}）。$M_2$ 对 $M_1$ 的斜率约 1.87：$M_1$ 每差 $0.1\Msun$，$M_2$ 差约 $0.19\Msun$。
+
+\begin{table}[!tbp]
+\centering\small
+\caption{BH3 的 kepmodel 联合拟合：后验中位数和 16\%、84\% 分位。只用 Gaia 数据，未与官方结果比较。}\label{tab:bh3post}
+\begin{tabular}{llr}
+\toprule
+量 & 单位 & 值\\
+\midrule
+周期 $P$ & 天 & $4090^{+91}_{-86}$\\
+偏心率 $e$ & & $0.7233\pm0.0045$\\
+倾角 $i$ & 度 & $110.57\pm0.10$\\
+近星点幅角 $\omega$ & 度 & $77.97\pm0.15$\\
+升交点 $\Omega$ & 度 & $136.16\pm0.13$\\
+近心点时刻 & JD & $2458178.1\pm0.9$\\
+视差 $\varpi$（未改正） & mas & $1.6672\pm0.0092$\\
+改正视差 $\varpi_{\rm corr}$ & mas & $1.7135\pm0.0116$\\
+自行 $\mu_{\alpha^*}$, $\mu_\delta$ & mas/yr & $-28.425\pm0.069$，$-155.04\pm0.11$\\
+系统速度 $\gamma$ & km/s & $-357.07\pm0.47$\\
+$a_1$ & AU & $15.96^{+0.27}_{-0.26}$\\
+光心轨道角半长轴 $a_0$ & mas & $27.34^{+0.49}_{-0.46}$\\
+速度半振幅 $K_1$ & km/s & $57.54\pm0.34$\\
+质量函数 $f_M$ & $\Msun$ & $32.40^{+0.56}_{-0.55}$\\
+伴星质量 $M_2$（$M_1=0.81\pm0.05$） & $\Msun$ & $33.96^{+0.57}_{-0.55}$\\
+天体测量抖动 & mas & $0.025\pm0.007$\\
+视向速度抖动 & km/s & $0.74^{+0.60}_{-0.49}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{第 5 步：Octofitter 交叉检验}\label{sec:p1-5}
+
+进行中。
+
+\subsection{第 6 步：与官方结果比较}\label{sec:p1-cmp}
+
+未开始。
+
+%======================================================================
 \appendix
 \section{程序和数据}\label{app:code}
 %======================================================================
@@ -221,6 +308,9 @@ Phase 4--5 & 可探测性分析，扩展搜索 & 超出其范围\\
 \sid{03\_bh3\_download.py} & 下载 BH3 的三种 DataLink 产品、\sid{gaia\_source} 一行、官方 NSS 解（存入 \sid{answer\/}）和 VizieR 预发布数据（第 \ref{sec:p0-3} 节）。约 2 分钟\\
 \sid{03\_bh3\_inputs.py} & 合并过境，整理 Phase 1 输入表和图 \ref{fig:bh3data}；不读 \sid{answer\/}\\
 \sid{03\_bh3\_compare\_prerelease.py} & 与预发布数据逐 CCD 比较位置、时间和视向速度\\
+\sid{04\_bh3\_period\_search.py} & 周期搜索（第 \ref{sec:p1-1} 节），约 7 秒\\
+\sid{lib\/bh3\_model.py} & BH3 联合模型的公共部分：读输入、建 kepmodel 模型、从网格最佳点出发两阶段拟合\\
+\sid{05\_bh3\_fit.py} & kepmodel 联合拟合、emcee 后验、推导量和图（第 \ref{sec:p1-2}、\ref{sec:p1-3} 节），约 3 分钟单核\\
 \bottomrule
 \end{tabular}
 \end{center}

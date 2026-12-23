@@ -82,8 +82,8 @@ D['M2_at_M1_0.81'] = m2_of(D.fM_Msun.values, 0.81)
 slope = np.median((m2_of(D.fM_Msun.values, 0.86) - m2_of(D.fM_Msun.values, 0.76)) / 0.10)
 q = D.quantile([0.16, 0.5, 0.84]).T; q.columns = ['p16', 'median', 'p84']
 q['minus'] = q['median'] - q['p16']; q['plus'] = q['p84'] - q['median']
-q.to_csv('results/05_bh3_posterior.csv', float_format='%.6g')
-np.savez_compressed('data/large/05_bh3_chain.npz', names=np.array(names), chain=ch, derived=D.values, derived_names=np.array(D.columns))
+q.to_csv('results/05_bh3_posterior.csv', float_format='%.8g')
+np.savez_compressed('data/large/05_bh3_chain.npz', names=np.array(names), chain=ch, derived=D.values.astype(float), derived_names=np.array(D.columns, dtype=str))
 summ = mcmc_txt + f'视差零点修正：tentative_parallax_bias = {bias:+.4f} mas（gaia_source），改正视差 = 视差 − bias，另加 {PLX_SYS * 1e3:.0f} μas 高斯不确定度\n' \
        + f'M2 对 M1 的斜率 dM2/dM1 ≈ {slope:.2f}（M1 = 0.76–0.86）\n' + q[['median', 'minus', 'plus']].to_string(float_format=lambda v: f'{v:.5g}') + '\n'
 open('results/05_bh3_posterior.txt', 'w').write(summ); print(summ)
