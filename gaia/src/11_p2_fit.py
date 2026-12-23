@@ -4,6 +4,7 @@
   --zp：第二版，视差零点放进拟合（p2.zp_correct），输出文件名加 _zp。只对有视向速度的源有区别。
   --ground 文件：加地面视向速度（与 RVS 共用零点和抖动，同 src/08 的模型 A），输出文件名再加 _ground。
   BH3：data/p2/BH3 是指向 data/bh3 的链接。
+  --long：emcee 加长到 20 万步（弃 4 万，稀释 50），用于不收敛的源（BH6），输出文件名加 _long。
 M1：data/bh_two_body_orbit.csv 的 m1（Mazeh et al. 2026 的恒星模型结果），误差取 (m1_upper − m1_lower)/2。
 输出：results/p2/<名字>_{inputs.txt,period_search.csv,fit.txt,posterior.csv}、results/figs/p2_<名字>.png、data/large/p2_<名字>_chain.csv.gz
 """
@@ -38,7 +39,9 @@ buf = io.StringIO()
 with contextlib.redirect_stdout(buf): m.show_param()
 chi2a = m.astro.chi2() if R is not None else m.chi2()
 fit_txt = f'最大似然：χ²_天体测量 = {chi2a:.1f}（{len(A)} 点）' + (f'，χ²_视向速度 = {m.rv.chi2():.1f}（{len(R)} 点）' if R is not None else '') + '\n' + buf.getvalue()
-S, diag = p2.posterior(m)
+LONG = '--long' in sys.argv
+if LONG: SUF += '_long'
+S, diag = p2.posterior(m, nstep=200000, burn=40000, thin=50) if LONG else p2.posterior(m)
 cand = pd.read_csv('data/bh_two_body_orbit.csv'); row = cand[cand.gaia_black_hole_name == f'Gaia-{name}'].iloc[0]
 m1, m1s = row.m1, (row.m1_upper - row.m1_lower) / 2
 D = p2.derived(S, bias, m1, m1s, R is not None, zp_in_fit=ZP)

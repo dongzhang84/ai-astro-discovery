@@ -148,7 +148,8 @@ def posterior(m, nwalk=40, nstep=40000, burn=8000, thin=20, seed=20261223):
     return pd.DataFrame(ch, columns=names), diag
 
 def m2_of(f, m1):
-    m2 = np.cbrt(f * (m1 + 10.0) ** 2) + 1.0
+    # 初值取 f + 2·M1 + 1：在正根右边，函数在那里单调上升，牛顿法收敛到正根（原初值对 f≈30 会跑到负根，BH3 第二版首跑得 −0.76）
+    m2 = f + 2.0 * m1 + 1.0
     for _ in range(100): m2 = m2 - (m2 ** 3 - f * (m1 + m2) ** 2) / (3 * m2 ** 2 - 2 * f * (m1 + m2))
     return m2
 
