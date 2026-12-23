@@ -4,6 +4,7 @@
 
 ## 2026-12-23
 
+- **Gaia Phase 1：独立复现 BH3**（作者睡觉时 AI 自己做；不是盲测，AI 读过答案）。只用 DR4 的 52 次过境天体测量和 17 次 RVS 视向速度。周期搜索得 P ≈ 4435 天；kepmodel 联合拟合 + emcee：P = 4090 ± 88 天，e = 0.7233 ± 0.0045，M₂ = 34.0 ± 0.6 M☉（M₁ = 0.81 ± 0.05）；Octofitter 独立拟合一致。与官方 DR4 NSS 解比，13 个参数都在 0.75σ 以内；与 Gaia Collaboration, Mazeh et al. (2026) 表 1 比，P、e、M₂ 差约 3.4σ（表 1：4400 天、31.1 M☉），原因是表 1 另加了地面视向速度（NSS 解自己推出的 M₂ 也是 34.6）。待作者决定：Phase 1 算不算完成、要不要找地面视向速度、要不要做盲测。见工作文档第 3 章（16 页）。
 - **Gaia Phase 0 第 3 步：BH3 逐次数据，Phase 0 完成**。`gaia/data/bh3/` 存了三种 DataLink 产品（77 次过境天体测量、官方标记、17 次 RVS 视向速度）、`gaia_source` 一行，官方 NSS 解放在 `answer/`（拟合不读）。整理出 Phase 1 输入：官方标记合并的 52 次过境、17 次视向速度。与 Gaia Collaboration, Panuzzo et al. (2024) 的预发布数据比：扣掉约 0.9 mas 的参考点偏移后位置一致，视向速度完全相同；时间约定差一个质心修正量（最多 345 秒），原因未查。地面视向速度 VizieR 上没有，待补。见工作文档 2.3 节。
 - **Gaia Phase 0 第 2 步补：装 Octofitter**。juliaup 装 Julia 1.13.5，`gaia/julia/` 独立环境装 Octofitter 9.1.0；预编译限 4 个并行任务，1.7 分钟。BH3 的 52 次过境写成 Octofitter 格式后能读入（`gaia/src/02_octofitter_check.jl`），注意扫描角要从弧度转为度。Phase 1 用 kepmodel 做主拟合，Octofitter 做交叉检验。
 

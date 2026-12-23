@@ -25,6 +25,7 @@
 \author{}
 \date{2026 年 12 月 22 日起}
 
+\usepackage{tablefootnote}
 \begin{document}
 \maketitle
 
@@ -284,11 +285,78 @@ $a_1$ & AU & $15.96^{+0.27}_{-0.26}$\\
 
 \subsection{第 5 步：Octofitter 交叉检验}\label{sec:p1-5}
 
-进行中。
+用 Octofitter 9.1.0 对同样的输入独立拟合（\sid{src\/06\_bh3\_octofitter.jl}）。它和 kepmodel 是两套独立的代码，模型参数化也不同：两个天体 A（可见星，flux $=1$，质量先验 $N(0.81,0.05)$）和 b（暗伴星，flux $=0$），直接采样 $M_2$ 和相对轨道半长轴 $a$，周期由开普勒第三定律给出；天体测量用 \sid{GaiaDR4AstromObs}（光心相对质心），参考系按 Octofitter 文档对宽轨道的建议锚定到可见星；视向速度用 \sid{RadialVelocityObs}；各加一个抖动项。不给初值，由它自己的初始化（Pathfinder）找起点，18 秒。采样用 NUTS，单链，适应 1000 步、采样 2000 步，总用时 8 分钟（限 2 线程、低优先级）；没有发散，平均树深约 10。只跑了一条链，没有算有效样本数，作交叉检验够用，不作最终结果。
+
+\begin{table}[!tbp]
+\centering\small
+\caption{BH3：kepmodel + emcee 与 Octofitter 的结果，中位数和 16\%--84\% 分位。}\label{tab:bh3octo}
+\begin{tabular}{llrr}
+\toprule
+量 & 单位 & kepmodel + emcee & Octofitter\\
+\midrule
+$P$ & 天 & $4090^{+91}_{-86}$ & $4085\pm79$\\
+$e$ & & $0.7233\pm0.0045$ & $0.7230\pm0.0041$\\
+$i$ & 度 & $110.57\pm0.10$ & $110.58\pm0.09$\\
+$\varpi$（未改正） & mas & $1.6672\pm0.0092$ & $1.6675^{+0.0090}_{-0.0080}$\\
+$\gamma$ & km/s & $-357.07\pm0.47$ & $-357.06\pm0.40$\\
+$M_2$ & $\Msun$ & $33.96^{+0.57}_{-0.55}$ & $33.92^{+0.49}_{-0.52}$\\
+天体测量抖动 & mas & $0.025\pm0.007$ & $0.019^{+0.009}_{-0.019}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+两者在误差的十分之一以内一致（表 \ref{tab:bh3octo}）。注意 $M_2$ 两边都与视差改正无关：联合拟合里，$a_1$ 的物理大小（AU）由视向速度的振幅和 $P$、$e$、$i$ 定下，视差只决定 $a_0$（mas）。
 
 \subsection{第 6 步：与官方结果比较}\label{sec:p1-cmp}
 
-未开始。
+以上结果定下以后，才写比较脚本 \sid{src\/07\_bh3\_compare.py}，整个 Phase 1 只有它读 \sid{data\/bh3\/answer\/}。比较两个对象。差别写成 $|\text{我们}-\text{官方}|/\sqrt{\sigma_{\rm 我们}^2+\sigma_{\rm 官方}^2}$；与 NSS 解比较时两边用的是同一份数据，误差并不独立，所以这个数字会高估一致程度，只作粗略参考。
+
+\paragraph{DR4 NSS 解（主要比较）。} \sid{nss\_two\_body\_orbit} 里 BH3 的 AstroSpectroSB1 解，用的正是我们的 52 次过境和 17 次 RVS 视向速度。表 \ref{tab:bh3cmp} 上半：全部 13 个可比参数的差都在 $0.75\sigma$ 以内，我们的误差和官方的大小相当（官方的 $K_1$ 误差大 3 倍，原因未查）。近心点时刻的比较假定官方的 \sid{t\_periastron} 是相对 J2017.5 的天数：档案的列说明没有写参考点，而只有这个假定下两者才相符（相对 J2016.0 则差 548 天）。天体测量抖动：我们 $0.025\pm0.007$ mas，官方 0.027 mas。
+
+\paragraph{\Mazeh{} 表 1（参考）。} 表 1 的 BH3 轨道另加了地面视向速度（Gaia Collaboration, Panuzzo et al.\ \citeyear{GaiaPanuzzo2024}；\citealt{VandenBroeck2026}），基线长得多，所以和只用 Gaia 数据的解不必一致。表 \ref{tab:bh3cmp} 下半：改正视差一致（$-0.1\sigma$），$a_0$ 差 $1.6\sigma$，$P$、$e$、$M_2$ 差约 $3.3\sigma$；我们的 $M_2=34.0\pm0.6\,\Msun$，表 1 是 $31.1\pm0.6\,\Msun$。用官方 NSS 解按同样方法（$M_1=0.81$）推出的 $M_2$ 是 $34.6\,\Msun$，与我们的相符。所以这个差别来自加没加地面视向速度，而不是我们的拟合：只用 Gaia 的 5 年数据（不到半个周期），周期偏短约 300 天，$M_2$ 偏高约 $3\,\Msun$。
+
+\begin{table}[!tbp]
+\centering\small
+\caption{BH3：我们的联合拟合与官方结果。误差为 $1\sigma$（我们的取 16\%--84\% 分位的一半）。}\label{tab:bh3cmp}
+\begin{tabular}{llrrr}
+\toprule
+量 & 单位 & 我们 & 官方 & 差（$\sigma$）\\
+\midrule
+\multicolumn{5}{l}{\emph{DR4 NSS AstroSpectroSB1 解（同一份数据）}}\\
+$P$ & 天 & $4090\pm88$ & $4143\pm96$ & $-0.41$\\
+$e$ & & $0.7233\pm0.0045$ & $0.7260\pm0.0048$ & $-0.42$\\
+$i$ & 度 & $110.57\pm0.10$ & $110.52\pm0.11$ & $+0.35$\\
+$\omega$ & 度 & $77.97\pm0.15$ & $78.05\pm0.17$ & $-0.35$\\
+$\Omega$ & 度 & $136.16\pm0.13$ & $136.21\pm0.14$ & $-0.30$\\
+近心点时刻 $-$ J2017.5 & 天 & $242.1\pm0.9$ & $241.4\pm0.9$ & $+0.55$\\
+$\varpi$（未改正） & mas & $1.6672\pm0.0092$ & $1.6599\pm0.0107$ & $+0.52$\\
+$\mu_{\alpha^*}$ & mas/yr & $-28.425\pm0.069$ & $-28.381\pm0.075$ & $-0.43$\\
+$\mu_\delta$ & mas/yr & $-155.04\pm0.11$ & $-155.10\pm0.12$ & $+0.42$\\
+$a_0$（未改正视差） & mas & $26.60\pm0.45$ & $26.89\pm0.49$ & $-0.43$\\
+$K_1$ & km/s & $57.54\pm0.34$ & $56.76\pm1.01$ & $+0.73$\\
+$\gamma$ & km/s & $-357.07\pm0.47$ & $-356.98\pm0.41$ & $-0.15$\\
+$f_M$ & $\Msun$ & $32.40\pm0.55$ & $33.0\pm2.5$\tablefootnote{由 NSS 的 $a_0$、$\varpi$、$P$ 推出，误差不计相关，偏大。} & $-0.25$\\
+\midrule
+\multicolumn{5}{l}{\emph{\Mazeh{} 表 1（加地面视向速度）}}\\
+$P$ & 天 & $4090\pm88$ & $4399.6\pm29.1$ & $-3.3$\\
+$e$ & & $0.7233\pm0.0045$ & $0.7393\pm0.0016$ & $-3.4$\\
+$\varpi_{\rm corr}$ & mas & $1.713\pm0.012$ & $1.715\pm0.012$ & $-0.09$\\
+$a_0$ & mas & $27.34\pm0.47$ & $28.15\pm0.16$ & $-1.6$\\
+$M_2$（$M_1=0.81\pm0.05$） & $\Msun$ & $33.96\pm0.56$ & $31.11\pm0.61$ & $+3.4$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{结论。} 用公开的 DR4 历元数据和公开工具，从周期搜索开始，可以独立得到与官方 NSS 解在 $1\sigma$ 内一致的 BH3 轨道，误差大小也相当。按 Phase 1 的验收标准（与官方解在误差内一致，有完整误差分析），对 NSS 解算通过；和 \Mazeh{} 表 1 的差别有明确来源（地面视向速度），要在质量上和表 1 对齐，需要把地面视向速度加进来（待定，见第 \ref{sec:p1-open} 节）。
+
+\subsection{未决问题（留给作者）}\label{sec:p1-open}
+
+\begin{enumerate}
+\item \textbf{Phase 1 算不算完成。} 与 NSS 解在 $1\sigma$ 内一致；与 \Mazeh{} 表 1 的 $M_2$ 差 $3.4\sigma$，原因是对方加了地面视向速度。若验收要求对齐表 1，需要地面视向速度：\citet{GaiaPanuzzo2024} 的 RV 我们还没有拿到（VizieR 上的 \sid{J/A+A/686/L2} 只有天体测量），\citet{VandenBroeck2026} 的也没有查。
+\item \textbf{官方 $K_1$ 的误差（1.01 km/s）是我们的 3 倍}，其他参数误差相当。原因未查，可能与官方解的误差处理（例如对视向速度误差的放大）有关。
+\item \textbf{\sid{t\_periastron} 的参考点}档案没有写；我们按 J2017.5 理解，数值上吻合，最好在 DR4 文档里确认。
+\item \textbf{真正的盲测}：本章不是盲测（第 \ref{sec:p1-rule} 节）。要盲测，需要一个没读过答案的会话，只给数据和任务。
+\end{enumerate}
 
 %======================================================================
 \appendix
@@ -311,6 +379,8 @@ $a_1$ & AU & $15.96^{+0.27}_{-0.26}$\\
 \sid{04\_bh3\_period\_search.py} & 周期搜索（第 \ref{sec:p1-1} 节），约 7 秒\\
 \sid{lib\/bh3\_model.py} & BH3 联合模型的公共部分：读输入、建 kepmodel 模型、从网格最佳点出发两阶段拟合\\
 \sid{05\_bh3\_fit.py} & kepmodel 联合拟合、emcee 后验、推导量和图（第 \ref{sec:p1-2}、\ref{sec:p1-3} 节），约 3 分钟单核\\
+\sid{06\_bh3\_octofitter.jl} & Octofitter 交叉检验（第 \ref{sec:p1-5} 节），8 分钟，2 线程\\
+\sid{07\_bh3\_compare.py} & 与官方结果比较，唯一读 \sid{answer\/} 的脚本（第 \ref{sec:p1-cmp} 节）\\
 \bottomrule
 \end{tabular}
 \end{center}

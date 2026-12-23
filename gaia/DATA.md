@@ -19,4 +19,6 @@ Gaia 档案 TAP 地址：`https://gea.esac.esa.int/tap-server/tap/sync`（同步
 
 由上面数据生成、Phase 1 直接使用的输入表（`src/03_bh3_inputs.py`）：`results/03_bh3_astrometry.csv`（52 次过境）、`results/03_bh3_astrometry_current_filters.csv`（43 次，对照）、`results/03_bh3_rv.csv`（17 次）。
 
-待补：BH3 的地面视向速度（Mazeh et al. 改进解用到的）。
+Phase 1 的采样结果（`data/large/`，不进 git，重跑脚本可得）：`05_bh3_chain.npz`（emcee 10 万个样本和推导量，25 MB，`src/05_bh3_fit.py`）、`06_bh3_octofitter_chain.csv` 和 `06_bh3_octofitter_chain_full.csv`（Octofitter 2000 个样本，`src/06_bh3_octofitter.jl`）。
+
+待补：BH3 的地面视向速度（Gaia Collaboration, Mazeh et al. (2026) 改进解用到的：Gaia Collaboration, Panuzzo et al. (2024) 和 Vanden Broeck et al. (2026)）。
