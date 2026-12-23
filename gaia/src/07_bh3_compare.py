@@ -4,17 +4,16 @@
 比较对象：
   1. Gaia DR4 nss_two_body_orbit 的 AstroSpectroSB1 解（data/bh3/answer/nss_two_body_orbit.csv）：与我们用的数据完全相同（52 次过境 + 17 次 RVS），是主要的比较。
   2. Gaia Collaboration, Mazeh et al. (2026) 表 1：加了地面视向速度（Gaia Collaboration, Panuzzo et al. 2024；Vanden Broeck et al. 2026），只作参考。数值从论文 PDF 抄录。
-差别用 σ 表示：|我们 − 官方| / sqrt(σ_我们² + σ_官方²)。两边用的是同一份数据，所以这个 σ 会高估一致程度，只作粗略参考。
+差别用 σ 表示：(我们 − 官方) / sqrt(σ_我们² + σ_官方²)。和 NSS 解比时两边用的是同一份数据，误差并不独立，这个 σ 只是描述性的一致性指标，不是独立检验。
 输出：results/07_bh3_compare.csv、results/07_bh3_compare.txt
 """
 import numpy as np, pandas as pd
 
-T_REF = 2457936.0   # J2017.5，Gaia DR4 参考历元；假定 nss_two_body_orbit 的 t_periastron 是相对它的天数（档案的列说明没有写参考点）
+J2017_5 = 2457936.875   # Gaia DR4 参考历元 J2017.5；t_periastron 相对它（Sahlmann et al. 2026 参数表）
 q = pd.read_csv('results/05_bh3_posterior.csv', index_col=0)
 z = np.load('data/large/05_bh3_chain.npz', allow_pickle=True)
 D = pd.DataFrame(z['derived'].astype(float), columns=[str(c) for c in z['derived_names']])
-D['a0_uncorr_mas'] = D.a1_AU * D.plx_mas
-D['Tperi_rel_d'] = D.Tperi_jd - T_REF
+D['Tperi_rel_d'] = D.Tperi_jd - J2017_5
 def ours(k):
     p16, p50, p84 = np.percentile(D[k], [16, 50, 84]); return p50, (p84 - p16) / 2
 
@@ -35,17 +34,17 @@ add('近心点时刻 − J2017.5', 'd', 'Tperi_rel_d', n.t_periastron, n.t_peria
 add('视差（未改正）', 'mas', 'plx_mas', n.parallax, n.parallax_error, NSS)
 add('自行 μα*', 'mas/yr', 'pmra_masyr', n.pmra, n.pmra_error, NSS)
 add('自行 μδ', 'mas/yr', 'pmdec_masyr', n.pmdec, n.pmdec_error, NSS)
-add('a0（用未改正视差）', 'mas', 'a0_uncorr_mas', n.semi_major_axis, n.semi_major_axis_error, NSS)
+add('a0（光心轨道角大小）', 'mas', 'a0_mas', n.semi_major_axis, n.semi_major_axis_error, NSS)
 add('K1', 'km/s', 'K1_kms', n.semi_amplitude_primary, n.semi_amplitude_primary_error, NSS)
 add('系统速度 γ', 'km/s', 'gamma_kms', n.center_of_mass_velocity, n.center_of_mass_velocity_error, NSS)
 add('天体测量抖动', 'mas', 'jit_astro_mas', n.astrometric_jitter, 0.0, NSS)
-# NSS 解推出的 M2：同样的 M1 = 0.81，a0 用改正视差（NSS 视差 − bias）
-a1_nss = n.semi_major_axis / n.parallax; plx_c_nss = n.parallax - gs.tentative_parallax_bias
+# NSS 解推出的 M2：同样的 M1 = 0.81，a1 = a0 / 改正视差（NSS 视差 − bias），同官方天体测量质量函数的定义
+plx_c_nss = n.parallax - gs.tentative_parallax_bias; a1_nss = n.semi_major_axis / plx_c_nss
 fM_nss = a1_nss ** 3 / (n.period / 365.25) ** 2
 from scipy.optimize import brentq
 M2_nss = brentq(lambda m2: m2 ** 3 - fM_nss * (0.81 + m2) ** 2, 1, 200)
 rel = np.sqrt((3 * n.semi_major_axis_error / n.semi_major_axis) ** 2 + (2 * n.period_error / n.period) ** 2 + (3 * n.parallax_error / n.parallax) ** 2)
-add('质量函数 f_M（a1 = a0/ϖ）', 'Msun', 'fM_Msun', fM_nss, fM_nss * rel, NSS + '（推导，不计相关）')
+add('质量函数 f_M（a1 = a0/ϖ_corr）', 'Msun', 'fM_Msun', fM_nss, fM_nss * rel, NSS + '（推导，不计相关）')
 # Mazeh 表 1（加地面视向速度）
 MZ = 'Mazeh et al. (2026) 表 1'
 add('周期 P', 'd', 'P_d', 4399.63, 29.11, MZ)

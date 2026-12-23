@@ -1,7 +1,7 @@
 """Phase 1 第 2、3、4 步：BH3 的天体测量 + 视向速度联合拟合（kepmodel），emcee 后验采样，推导量。
 
 用法（在 gaia/ 下）：OMP_NUM_THREADS=1 nice .venv/bin/python -I src/05_bh3_fit.py
-输入：results/03_bh3_*.csv（题目），results/04_period_search.csv 的最佳点作初值；data/bh3/gaia_source.csv 只取 tentative_parallax_bias（视差零点校准量）。
+输入：results/03_bh3_*.csv（题目），results/04_period_search.csv 的最佳点作初值；data/bh3/gaia_source.csv 只取 tentative_parallax_bias（视差零点校准量，放进拟合，见 lib/bh3_model.load）。
 不读 data/bh3/answer/。可见星质量 M1 不能由轨道给出，取 Gaia Collaboration, Mazeh et al. (2026) 表 1 的 0.81 ± 0.05（恒星模型的结果）。
 输出：results/05_bh3_fit_ml.txt（最大似然解）、results/05_bh3_posterior.csv（后验中位数和 16/84 分位）、
       data/large/05_bh3_chain.npz（稀释后的样本，不进 git）、results/figs/05_bh3_fit.png、results/figs/05_bh3_corner.png
@@ -17,8 +17,7 @@ M1_MU, M1_SIG = 0.81, 0.05          # Gaia Collaboration, Mazeh et al. (2026) �
 PLX_SYS = 0.007                      # mas，零点修正的不确定度，同 Mazeh et al. (2026) 2.1 节
 AU_KM, DAY_S = 1.495978707e8, 86400.0
 
-A, R = bm.load()
-bias = float(pd.read_csv('data/bh3/gaia_source.csv').tentative_parallax_bias.iloc[0])
+A, R = bm.load(); bias = bm.bias()   # 视差零点已放进拟合：拟合视差 = 改正后视差
 g = pd.read_csv('results/04_period_search.csv'); b = g.loc[g.chi2_joint_min.idxmin()]
 m = bm.build(A, R); init = bm.add_orbit_from_grid(m, b.P, b.e_at_joint, np.radians(b.M0_deg_at_joint))
 st1 = bm.fit_two_stage(m)
@@ -30,6 +29,13 @@ ml_txt = (f'初值（网格最佳 P={b.P:.0f} 天，e={b.e_at_joint:.2f}，M0={b
           + f'阶段 1（抖动固定为 0）：χ²_天体测量 = {st1["chi2_astro"]:.1f}，χ²_视向速度 = {st1["chi2_rv"]:.1f}\n'
           + f'阶段 2（放开抖动）：χ²_天体测量 = {m.astro.chi2():.1f}（52 点），χ²_视向速度 = {m.rv.chi2():.1f}（17 点），lnL = {m.loglike():.2f}\n'
           + buf.getvalue())
+# 零点系统误差：零点上下各移 PLX_SYS 重做最佳拟合，量 a1、视差的变化率
+def fit_at(db):
+    A2, R2 = bm.load(db); m2_ = bm.build(A2, R2); bm.add_orbit_from_grid(m2_, b.P, b.e_at_joint, np.radians(b.M0_deg_at_joint))
+    with contextlib.redirect_stdout(io.StringIO()): bm.fit_two_stage(m2_)
+    return m2_
+resp = bm.zp_response(fit_at, lambda mm: (mm.get_param('kep.bh.assini') / np.sin(mm.get_param('kep.bh.i')), mm.get_param('astro.lin.plx')))
+ml_txt += f'零点系统误差的响应：d ln a1 / d(零点) = {resp["dlna1"]:+.3f} /mas，dϖ / d(零点) = {resp["dplx"]:+.3f}\n'
 open('results/05_bh3_fit_ml.txt', 'w').write(ml_txt); print(ml_txt)
 
 ix = {n: i for i, n in enumerate(names)}
@@ -60,12 +66,13 @@ print(mcmc_txt)
 
 S = pd.DataFrame(ch, columns=names)
 P = S['kep.bh.P']; e = S['kep.bh.e']; inc = S['kep.bh.i']; asini = S['kep.bh.assini']
-a_s = asini / np.sin(inc)                                          # 可见星绕质心的轨道半长轴（AU）
-plx_c = S['astro.lin.plx'] - bias + PLX_SYS * rng.standard_normal(len(S))
+dz = PLX_SYS * rng.standard_normal(len(S))                         # 零点系统误差的随机扰动，按响应传到 a1 和视差
+a_s = asini / np.sin(inc) * (1 + resp['dlna1'] * dz)                # 可见星绕质心的轨道半长轴（AU）
+plx_c = S['astro.lin.plx'] + resp['dplx'] * dz                     # 拟合视差就是改正后视差
 D = pd.DataFrame({'P_d': P, 'e': e, 'i_deg': np.degrees(inc), 'omega_deg': np.degrees(S['kep.bh.omega']) % 360,
                   'Omega_deg': np.degrees(S['kep.bh.bigomega']) % 360,
-                  'Tperi_jd': bm.T_REF - (((S['kep.bh.M0'] + np.pi) % (2 * np.pi)) - np.pi) / (2 * np.pi) * P,   # 离 J2017.5 最近的一次近心点
-                  'plx_mas': S['astro.lin.plx'], 'plx_corr_mas': plx_c, 'dist_kpc': 1 / plx_c,
+                  'Tperi_jd': bm.T_REF - (((S['kep.bh.M0'] + np.pi) % (2 * np.pi)) - np.pi) / (2 * np.pi) * P,   # 离计时零点最近的一次近心点（绝对儒略日）
+                  'plx_mas': S['astro.lin.plx'] + bias, 'plx_corr_mas': plx_c, 'dist_kpc': 1 / plx_c,
                   'pmra_masyr': S['astro.lin.pmra'], 'pmdec_masyr': S['astro.lin.pmdec'],
                   'gamma_kms': S['rv.lin.offset'] / 1e3, 'a1_AU': a_s, 'a0_mas': a_s * plx_c,
                   'K1_kms': 2 * np.pi * asini * AU_KM / (P * DAY_S * np.sqrt(1 - e ** 2)),
@@ -84,7 +91,7 @@ q = D.quantile([0.16, 0.5, 0.84]).T; q.columns = ['p16', 'median', 'p84']
 q['minus'] = q['median'] - q['p16']; q['plus'] = q['p84'] - q['median']
 q.to_csv('results/05_bh3_posterior.csv', float_format='%.8g')
 np.savez_compressed('data/large/05_bh3_chain.npz', names=np.array(names), chain=ch, derived=D.values.astype(float), derived_names=np.array(D.columns, dtype=str))
-summ = mcmc_txt + f'视差零点修正：tentative_parallax_bias = {bias:+.4f} mas（gaia_source），改正视差 = 视差 − bias，另加 {PLX_SYS * 1e3:.0f} μas 高斯不确定度\n' \
+summ = mcmc_txt + f'视差零点放进拟合：tentative_parallax_bias = {bias:+.4f} mas（gaia_source）从沿扫描位置里扣掉，拟合视差即改正视差；plx_mas 是加回 bias 的未改正值。零点另有 {PLX_SYS * 1e3:.0f} μas 系统误差，按重拟合量出的响应传到 a1、视差（d ln a1/d零点 = {resp["dlna1"]:+.3f}/mas）\n' \
        + f'M2 对 M1 的斜率 dM2/dM1 ≈ {slope:.2f}（M1 = 0.76–0.86）\n' + q[['median', 'minus', 'plus']].to_string(float_format=lambda v: f'{v:.5g}') + '\n'
 open('results/05_bh3_posterior.txt', 'w').write(summ); print(summ)
 

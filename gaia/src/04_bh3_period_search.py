@@ -6,14 +6,14 @@
   天体测量（沿扫描）：w = sinψ·(Δα* + μα*·τ) + cosψ·(Δδ + μδ·τ) + ϖ·f + cosψ·(A·X + F·Y) + sinψ·(B·X + G·Y)
       X = cos E − e，Y = √(1−e²)·sin E（Thiele–Innes 系数 A、B、F、G，Gaia 约定：Δδ_orb = A X + F Y，Δα*_orb = B X + G Y）
   视向速度：v = γ' + c₁·cos ν + c₂·sin ν（c₁ = K cos ω，c₂ = −K sin ω，γ' = γ + K e cos ω）
-  E 由 M = M0 + 2π(t − t_ref)/P 解开普勒方程，t_ref = J2017.5（JD 2457936.0）。
+  E 由 M = M0 + 2π(t − t_ref)/P 解开普勒方程，t_ref = 计时零点 JD 2457936.0（任意取的整数儒略日，不是 J2017.5 = JD 2457936.875）。
 网格：P 100–20000 天对数 300 点，e 0–0.95 步长 0.05，M0 每 10°。对每个 P 取 χ²(e, M0) 的最小值。
 输出：results/04_period_search.csv（每个 P 的最小 χ²），results/04_period_search_best.txt，results/figs/04_period_search.png
 """
 import numpy as np, pandas as pd, time
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 plt.rcParams['font.sans-serif'] = ['Arial Unicode MS', 'STHeiti']
-T_REF = 2457936.0
+T_REF = 2457936.0   # 计时零点（不是 J2017.5）
 A = pd.read_csv('results/03_bh3_astrometry.csv'); R = pd.read_csv('results/03_bh3_rv.csv')
 ta = A.time_jd.values - T_REF; w = A.pos_al_mas.values; sw = A.pos_al_err_mas.values
 s, c, f = np.sin(A.scan_angle_rad.values), np.cos(A.scan_angle_rad.values), A.parallax_factor_al.values

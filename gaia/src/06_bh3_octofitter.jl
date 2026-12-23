@@ -1,5 +1,5 @@
 # Phase 1 第 5 步：用 Octofitter 独立拟合 BH3（交叉检验 kepmodel 的结果）。
-# 用法（在 gaia/ 下）：JULIA_NUM_THREADS=2 nice julia --project=julia src/06_bh3_octofitter.jl [迭代数]
+# 用法（在 gaia/ 下）：JULIA_NUM_THREADS=1 nice -n 19 julia --project=julia src/06_bh3_octofitter.jl [迭代数]
 # 输入：results/03_bh3_astrometry.csv（52 次过境）、results/03_bh3_rv.csv（17 次视向速度）。不读 data/bh3/answer/。
 # 模型：A（可见星，flux=1，质量先验 N(0.81, 0.05)，取自 Gaia Collaboration, Mazeh et al. 2026 表 1）+ b（暗伴星，flux=0）。
 #   天体测量：GaiaDR4AstromObs，光心 = A，相对质心；参考系锚定到 A（Octofitter 教程 "Anchoring the frame to the star"）。
@@ -7,12 +7,14 @@
 # 不给初值，由 Octofitter 自己的初始化（Pathfinder）找起点。
 using Octofitter, Distributions, CSV, DataFrames, Random, Statistics, Printf
 
-const T_REF_MJD = 57936.0          # J2017.5，与 kepmodel 一致（JD 2457936.0）
+const T_REF_MJD = 57936.375        # J2017.5 = JD 2457936.875 = MJD 57936.375（Gaia DR4 参考历元）
 const NITER = length(ARGS) > 0 ? parse(Int, ARGS[1]) : 2000
 ast = CSV.read("results/03_bh3_astrometry.csv", DataFrame)
 rvd = CSV.read("results/03_bh3_rv.csv", DataFrame)
+# 视差零点放进拟合（同 kepmodel，见 src/lib/bh3_model.py）：沿扫描位置扣掉 bias × 视差因子，拟合视差即改正视差
+const ZP_BIAS = CSV.read("data/bh3/gaia_source.csv", DataFrame).tentative_parallax_bias[1]
 astro_tab = DataFrame(epoch = ast.time_jd .- 2400000.5, scan_pos_angle = rad2deg.(ast.scan_angle_rad),
-                      parallax_factor_al = ast.parallax_factor_al, centroid_pos_al = ast.pos_al_mas,
+                      parallax_factor_al = ast.parallax_factor_al, centroid_pos_al = ast.pos_al_mas .- ZP_BIAS .* ast.parallax_factor_al,
                       centroid_pos_error_al = ast.pos_al_err_mas)
 rv_tab = DataFrame(epoch = rvd.time_jd .- 2400000.5, rv = rvd.rv_kms .* 1e3, σ_rv = rvd.rv_err_kms .* 1e3)
 

@@ -21,7 +21,7 @@ Gaia 档案 TAP 地址：`https://gea.esac.esa.int/tap-server/tap/sync`（同步
 
 Phase 1 的采样结果（`data/large/`，不进 git，重跑脚本可得）：`05_bh3_chain.npz`（emcee 10 万个样本和推导量，25 MB，`src/05_bh3_fit.py`）、`06_bh3_octofitter_chain.csv` 和 `06_bh3_octofitter_chain_full.csv`（Octofitter 2000 个样本，`src/06_bh3_octofitter.jl`）。
 
-BH3 的地面视向速度（2026-12-23 补，进 git）：`data/bh3/ground_rv/bh3_ground_rv.csv`（5 点：Gaia Collaboration, Panuzzo et al. (2024) 表 C.1 的 4 点，Vanden Broeck et al. (2026) 的 1 点，照原文抄）；`bh3_ground_rv_v2.csv`（Vanden Broeck 那一点做了质心改正，理由见工作文档 3.10 节）。
+BH3 的地面视向速度（2026-12-23 补，进 git）：`data/bh3/ground_rv/bh3_ground_rv.csv`（5 点：Gaia Collaboration, Panuzzo et al. (2024) 表 C.1 的 4 点，Vanden Broeck et al. (2026) 的 1 点，照原文抄）；`bh3_ground_rv_v2.csv`（Vanden Broeck 那一点做了质心改正，理由见工作文档“加地面视向速度”一节；拟合用这个文件）。
 
 ## Phase 2（2026-12-23，进 git）
 

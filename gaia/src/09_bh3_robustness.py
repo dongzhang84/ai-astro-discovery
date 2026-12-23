@@ -37,6 +37,7 @@ def run(label, Adata, jitter=True, errscale=1.0):
 
 run('基准：52 次过境 + 17 RVS，带抖动', A)
 A43 = pd.read_csv('results/03_bh3_astrometry_current_filters.csv').sort_values('time_jd', ignore_index=True)
+A43['pos_al_mas'] = A43.pos_al_mas - bm.bias() * A43.parallax_factor_al   # 视差零点放进拟合，同 bm.load()
 run('1. 43 次过境（当前过滤）', A43)
 run('2. 不加抖动', A, jitter=False)
 run('4. 天体测量误差 ×1.5，不加抖动', A, jitter=False, errscale=1.5)

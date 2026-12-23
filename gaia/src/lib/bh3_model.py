@@ -5,11 +5,27 @@ from kepmodel.astro import AstroModel
 from kepmodel.rv import RvModel
 from spleaf import term
 
-T_REF = 2457936.0   # J2017.5，M0 是这一时刻的平近点角
+T_REF = 2457936.0     # 计时零点（任意取的整数儒略日；M0 是这一时刻的平近点角）。不是 J2017.5
+J2017_5 = 2457936.875 # Gaia DR4 参考历元 J2017.5；t_periastron 等相对它
+PLX_SYS = 0.007       # 视差零点的系统不确定度（mas），同 Gaia Collaboration, Mazeh et al. (2026) 2.1 节
 
-def load():
+def bias():
+    """tentative_parallax_bias（gaia_source），视差零点偏差，mas。"""
+    return float(pd.read_csv('data/bh3/gaia_source.csv').tentative_parallax_bias.iloc[0])
+
+def load(dbias=0.0):
+    """视差零点放进拟合：沿扫描位置扣掉 (bias + dbias) × 视差因子，拟合出的视差就是改正后视差，联合模型的 a0 = a1·ϖ 才自洽。
+    dbias 用来估计零点系统误差的影响（见 zp_response）。"""
     A = pd.read_csv('results/03_bh3_astrometry.csv'); R = pd.read_csv('results/03_bh3_rv.csv')
+    A['pos_al_mas'] = A.pos_al_mas - (bias() + dbias) * A.parallax_factor_al
     return A, R
+
+def zp_response(fit_at, a1_of):
+    """零点系统误差的传播：零点上下各移 PLX_SYS 重新做最佳拟合，返回 d ln a1 / d(零点) 和 d ϖ / d(零点)（每 mas）。
+    fit_at(dbias) 返回拟合好的模型；a1_of(m) 返回 (a1, 视差)。"""
+    (ap, pp), (am, pm) = a1_of(fit_at(+PLX_SYS)), a1_of(fit_at(-PLX_SYS))
+    a0_, _ = a1_of(fit_at(0.0))
+    return dict(dlna1=(ap - am) / (2 * PLX_SYS) / a0_, dplx=(pp - pm) / (2 * PLX_SYS))
 
 def load_ground():
     """地面视向速度（5 次，文献抄录，见 data/bh3/ground_rv/）。列与 results/03_bh3_rv.csv 的 time_jd、rv_kms、rv_err_kms 一致。"""

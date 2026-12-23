@@ -10,7 +10,7 @@ from kepmodel.astro import AstroModel
 from kepmodel.rv import RvModel
 from spleaf import term
 
-T_REF = 2457936.0   # 计时零点（与 Phase 1 一致；J2017.5 实为 JD 2457936.875，见工作文档 3.9 节，不影响拟合）
+T_REF = 2457936.0   # 计时零点（任意取的整数儒略日，与 Phase 1 一致）。J2017.5 = JD 2457936.875，比较近心点时刻时用后者
 AU_KM, DAY_S = 1.495978707e8, 86400.0
 
 def _df(t):
@@ -157,19 +157,24 @@ def zp_correct(A, bias):
     """第二版（零点放进拟合）：从沿扫描位置里扣掉 bias × 视差因子，拟合出的视差就是改正后视差，a0 = a1·ϖ 才自洽。见工作文档 4.x 节。"""
     A = A.copy(); A['pos_al_mas'] = A.pos_al_mas - bias * A.parallax_factor_al; return A
 
-def derived(S, bias, m1_mu, m1_sig, has_rv, seed=1, plx_sys=0.007, zp_in_fit=False):
+PLX_SYS = 0.007   # 视差零点系统不确定度（mas），同 Gaia Collaboration, Mazeh et al. (2026) 2.1 节
+
+def derived(S, bias, m1_mu, m1_sig, has_rv, seed=1, plx_sys=PLX_SYS, zp_in_fit=False, zp_resp=None):
+    """zp_in_fit 且有视向速度时，零点系统误差不能只加在视差上（a1 由联合拟合定），按 zp_resp（重拟合量出的 d ln a1/d零点、dϖ/d零点）传到 a1 和视差。"""
     rng = np.random.default_rng(seed)
     g = lambda k: S[k] if k in S else S['astro.' + k]
     P, e, inc = S['kep.c.P'], S['kep.c.e'], S['kep.c.i']
     plx = g('lin.plx') + (bias if zp_in_fit else 0.0)   # plx 统一为改正前的值，便于和 NSS 比
-    plx_c = plx - bias + plx_sys * rng.standard_normal(len(S))
+    dz = plx_sys * rng.standard_normal(len(S))
+    plx_c = plx - bias + (zp_resp['dplx'] * dz if (zp_in_fit and has_rv and zp_resp) else dz)
     D = pd.DataFrame({'P_d': P, 'e': e, 'i_deg': np.degrees(inc), 'omega_deg': np.degrees(S['kep.c.omega']) % 360,
                       'Omega_deg': np.degrees(S['kep.c.bigomega']) % 360, 'plx_mas': plx, 'plx_corr_mas': plx_c,
                       'pmra_masyr': g('lin.pmra'), 'pmdec_masyr': g('lin.pmdec')})
     if has_rv:
         a1 = S['kep.c.assini'] / np.sin(inc)
-        if zp_in_fit:   # 拟合里 a0 = a1·ϖ_corr：光心轨道角大小就是 a1·ϖ_corr，与零点无关
-            D['a0_uncorr_mas'] = a1 * (plx - bias); D['a0_mas'] = D['a0_uncorr_mas']
+        if zp_in_fit:   # 拟合里 a0 = a1·ϖ_corr：光心轨道角大小就是 a1·ϖ_corr
+            if zp_resp: a1 = a1 * (1 + zp_resp['dlna1'] * dz)
+            D['a0_uncorr_mas'] = a1 * plx_c; D['a0_mas'] = D['a0_uncorr_mas']
         else:
             D['a0_uncorr_mas'] = a1 * plx; D['a0_mas'] = a1 * plx_c
         D['a1_AU'] = a1

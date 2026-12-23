@@ -1,9 +1,9 @@
 """Phase 1 补：加 5 次地面视向速度，重做 BH3 联合拟合（kepmodel + emcee），看能否和 Gaia Collaboration, Mazeh et al. (2026) 表 1 对上。
 
 用法（在 gaia/ 下）：OMP_NUM_THREADS=1 nice .venv/bin/python -I src/08_bh3_fit_ground.py [地面数据文件 输出后缀]
-  默认 data/bh3/ground_rv/bh3_ground_rv.csv，输出无后缀（第一版）。第二版：data/bh3/ground_rv/bh3_ground_rv_v2.csv _v2
-  （Vanden Broeck et al. 2026 的那一点判断为未做质心改正，加了改正；见工作文档 3.10 节）
-输入：results/03_bh3_*.csv（同第 05 步）+ data/bh3/ground_rv/bh3_ground_rv.csv（Gaia Collaboration, Panuzzo et al. 2024 表 C.1 的 4 次，Vanden Broeck et al. 2026 的 1 次）。
+  默认 data/bh3/ground_rv/bh3_ground_rv_v2.csv：Vanden Broeck et al. 2026 的那一点发表值没有做质心改正，这里加了改正（原值在 bh3_ground_rv.csv 和备注里；见工作文档地面视向速度一节）。
+输入：results/03_bh3_*.csv（同第 05 步）+ 地面视向速度（Gaia Collaboration, Panuzzo et al. 2024 表 C.1 的 4 次，Vanden Broeck et al. 2026 的 1 次）。
+视差零点放进拟合（bh3_model.load），零点系统误差按重拟合量出的响应传到 a1、视差。
 两种模型：A 地面和 Gaia RVS 共用零点；B 地面数据另加一个零点差。都和 Gaia RVS 共用一个视向速度抖动项。
 初值：第 04 步网格最佳点（与第 05 步相同）。不读 data/bh3/answer/。M1 = 0.81 ± 0.05（Mazeh et al. 2026 表 1）。
 emcee 设置同第 05 步。输出：results/08_bh3_ground_{A,B}_posterior.csv、results/08_bh3_ground.txt、results/figs/08_bh3_ground_rv.png
@@ -17,9 +17,10 @@ sys.path.insert(0, 'src/lib'); import bh3_model as bm
 SEED, NWALK, NSTEP, BURN, THIN = 20261223, 40, 60000, 10000, 20
 M1_MU, M1_SIG, PLX_SYS = 0.81, 0.05, 0.007
 AU_KM, DAY_S = 1.495978707e8, 86400.0
-GFILE = sys.argv[1] if len(sys.argv) > 1 else 'data/bh3/ground_rv/bh3_ground_rv.csv'; SUF = sys.argv[2] if len(sys.argv) > 2 else ''
+GFILE = sys.argv[1] if len(sys.argv) > 1 else 'data/bh3/ground_rv/bh3_ground_rv_v2.csv'   # Vanden Broeck 那一点已做质心改正
+SUF = sys.argv[2] if len(sys.argv) > 2 else ''
 A, R = bm.load(); G = pd.read_csv(GFILE)
-bias = float(pd.read_csv('data/bh3/gaia_source.csv').tentative_parallax_bias.iloc[0])
+bias = bm.bias()   # 视差零点已在 bm.load() 里放进拟合
 g = pd.read_csv('results/04_period_search.csv'); b = g.loc[g.chi2_joint_min.idxmin()]
 
 def m2_of(f, m1):
@@ -56,13 +57,20 @@ for tag, goff in [('A', False), ('B', True)]:
     sam = emcee.EnsembleSampler(NWALK, len(x0), lnprob); sam.run_mcmc(p0, NSTEP, progress=False)
     tau = np.nanmax(sam.get_autocorr_time(discard=BURN, quiet=True))
     ch = sam.get_chain(discard=BURN, thin=THIN, flat=True); S = pd.DataFrame(ch, columns=names)
-    P = S['kep.bh.P']; e = S['kep.bh.e']; inc = S['kep.bh.i']; asini = S['kep.bh.assini']; a_s = asini / np.sin(inc)
-    plx_c = S['astro.lin.plx'] - bias + PLX_SYS * rng.standard_normal(len(S))
+    def fit_at(db, goff=goff):
+        A2, R2 = bm.load(db); m2_ = bm.build(A2, R2, G, ground_offset=goff); bm.add_orbit_from_grid(m2_, b.P, b.e_at_joint, np.radians(b.M0_deg_at_joint))
+        with contextlib.redirect_stdout(io.StringIO()): bm.fit_two_stage(m2_)
+        return m2_
+    resp = bm.zp_response(fit_at, lambda mm: (mm.get_param('kep.bh.assini') / np.sin(mm.get_param('kep.bh.i')), mm.get_param('astro.lin.plx')))
+    dz = PLX_SYS * rng.standard_normal(len(S))     # 零点系统误差，按响应传到 a1、视差
+    P = S['kep.bh.P']; e = S['kep.bh.e']; inc = S['kep.bh.i']; asini = S['kep.bh.assini']; a_s = asini / np.sin(inc) * (1 + resp['dlna1'] * dz)
+    plx_c = S['astro.lin.plx'] + resp['dplx'] * dz
+    head += f'零点系统误差响应：d ln a1/d零点 = {resp["dlna1"]:+.3f}/mas，dϖ/d零点 = {resp["dplx"]:+.3f}\n'
     D = pd.DataFrame({'P_d': P, 'e': e, 'i_deg': np.degrees(inc), 'omega_deg': np.degrees(S['kep.bh.omega']) % 360,
                       'Omega_deg': np.degrees(S['kep.bh.bigomega']) % 360,
-                      'Tperi_rel_d': -(((S['kep.bh.M0'] + np.pi) % (2 * np.pi)) - np.pi) / (2 * np.pi) * P,
-                      'plx_mas': S['astro.lin.plx'], 'plx_corr_mas': plx_c, 'gamma_kms': S['rv.lin.offset'] / 1e3,
-                      'a1_AU': a_s, 'a0_mas': a_s * plx_c, 'a0_uncorr_mas': a_s * S['astro.lin.plx'],
+                      'Tperi_rel_d': bm.T_REF - bm.J2017_5 - (((S['kep.bh.M0'] + np.pi) % (2 * np.pi)) - np.pi) / (2 * np.pi) * P,   # 相对 J2017.5
+                      'plx_mas': S['astro.lin.plx'] + bias, 'plx_corr_mas': plx_c, 'gamma_kms': S['rv.lin.offset'] / 1e3,
+                      'a1_AU': a_s, 'a0_mas': a_s * plx_c,   # 光心轨道角大小（拟合里 a0 = a1·ϖ_corr），直接和官方 a0 比
                       'K1_kms': 2 * np.pi * asini * AU_KM / (P * DAY_S * np.sqrt(1 - e ** 2)),
                       'fM_Msun': a_s ** 3 / (P / 365.25) ** 2,
                       'jit_astro_mas': S['astro.cov.jit.sig'], 'jit_rv_kms': S['rv.cov.jit.sig'] / 1e3})
