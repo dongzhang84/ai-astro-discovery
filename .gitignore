@@ -22,3 +22,4 @@ gaia/latex/*.synctex.gz
 gaia/latex/*.bbl
 gaia/latex/*.blg
 gaia/ext/
+gaia/julia/.CondaPkg/
