@@ -7,3 +7,7 @@ data/
 *.fits.gz
 .venv/
 __pycache__/
+
+# gaia: small downloads are committed; large ones go in gaia/data/large/
+!gaia/data/
+gaia/data/large/

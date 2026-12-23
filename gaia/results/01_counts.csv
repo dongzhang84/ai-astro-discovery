@@ -1,0 +1,5 @@
+confidence_level,含义,AstroSpectroSB1,Orbital,SB1,合计
+1,可靠 solid,8,18,0,26
+2,不确定 uncertain,10,17,2,29
+3,否定或不可靠 refuted/unreliable,1,65,5,71
+,合计,19,100,7,126

@@ -1,0 +1,76 @@
+column_name,datatype,unit,description
+abp,float,mag,Extinction in the BP band
+pmdec_error,float,mas.yr**-1,Standard error of proper motion in declination direction
+pmra_error,float,mas.yr**-1,Standard error of proper motion in right ascension direction
+pmra,double,mas.yr**-1,Proper motion in right ascension direction
+dec_error,float,mas,Standard error of declination
+pmdec,double,mas.yr**-1,Proper motion in declination direction
+dec,double,deg,Declination
+ra_error,float,mas,Standard error of right ascension
+rv_used_in_astrometry,float,km.s**-1,Assumed radial velocity of the source used in the astrometric solution
+ra,double,deg,Right ascension
+mass_function_astro_lower,float,solMass,The astrometric mass function of the solution; lower confidence limit
+mass_function_spectro_lower,float,solMass,The spectroscopic mass function of the solution; lower confidence limit
+parallax_error,float,mas,Standard error of parallax
+pos_ascending_node_error,float,deg,Standard error of the ascending node
+subtype,char,,NSS model sub-type
+eccentricity,double,,Eccentricity
+abs_g_mag,float,mag,Absolute G magnitude (possibly reddened)
+arg_periastron_error,float,deg,Standard error of Argument of periastron
+obj_func_value,float,,Value of the objective function at the solution
+a0_ref,char,,Reference for the extinction
+mass_function_spectro_upper,float,solMass,The spectroscopic mass function of the solution; upper confidence limit
+mass_function_astro,float,solMass,The astrometric mass function of the solution
+period_error,float,d,Standard error of Orbital Period
+center_of_mass_velocity,double,km.s**-1,The velocity of the centre of mass
+gof,float,,Goodness of fit in the Hipparcos sense
+m2_ref,char,,Reference for the secondary mass
+mass_function_astro_upper,float,solMass,The astrometric mass function of the solution; upper confidence limit
+refute_reason,char,,Reason for considering a candidate as false (refuted)
+significance,float,,The significance of the solution (i.e. how worth keeping a model is)
+ag,float,mag,Extinction in G band
+semi_amplitude_primary,double,km.s**-1,Semi-amplitude of the radial velocity curve for first component
+pos_ascending_node,double,deg,Position angle of the ascending node
+t_periastron_error,float,d,Standard error of Periastron epoch
+solution_type,char,,NSS model adopted
+arp,float,mag,Extinction in the RP band
+t_periastron,double,d,Periastron epoch
+combination_method,char,,Combination of NSS solutions used for mass determination
+fluxratio_upper,float,,Upper value of the flux ratio
+period,double,d,Orbital Period
+m1_ref,char,,Reference for the primary mass
+inclination,double,deg,Orbital inclination
+correlations,float,,Vector form of the upper triangle of the correlation matrix (column-major ordered)
+m1_upper,float,solMass,Upper confidence level (84th percentile) of the primary mass
+bit_index,long,,Boolean mask for the fields in the correlation matrix
+semi_major_axis,double,mas,Angular semi-major axis of the photocentre
+mass_function_spectro,float,solMass,The spectroscopic mass function of the solution
+tuwe,float,,Transit unit-weight error
+rv_used,short,,Availability and use of radial velocity
+abs_g_mag_dereddened,float,mag,De-reddened absolute G magnitude
+arg_periastron,double,deg,Argument of periastron
+astrometric_jitter,float,mas,Astrometric jitter term
+bp_rp_dereddened,float,mag,De-reddened  BP-RP colour
+center_of_mass_velocity_error,float,km.s**-1,Standard error of the velocity of the centre of mass
+confidence_level,short,,Confidence level for the black-hole nature of the dark component
+eccentricity_error,float,,Standard error of eccentricity
+fluxratio_lower,float,,Lower value of the flux ratio
+gaia_black_hole_candidate_id,char,,Gaia black-hole candidate identifier including a running number
+inclination_error,float,deg,Standard error of Orbital inclination
+m1_lower,float,solMass,Lower confidence level (16th percentile) of the primary mass
+m2_lower,float,solMass,Lower confidence level (16th percentile) of the secondary mass
+m2_upper,float,solMass,Upper confidence level (84th percentile) of the secondary mass
+semi_amplitude_primary_error,float,km.s**-1,Standard error of semi-amplitude of the primary
+semi_major_axis_error,float,mas,Standard error of angular semi-major axis of the photocentre
+special_solution_flag,boolean,,Special improved solution or original NSS solution
+tentative_parallax_bias,double,mas,Parallax bias correction
+tuwe_uncertainty_rescaled,boolean,,Have the transit-binned uncertainties been multiplied by the TUWE?
+bp_rp,float,mag,BP-RP colour
+fluxratio,float,,Flux ratio of the secondary to the primary in the G-band
+gaia_black_hole_name,char,,Gaia black-hole candidate name
+m1,float,solMass,Primary mass
+m2,float,solMass,Secondary mass
+notes,char,,Miscellaneous notes and information
+parallax,double,mas,Parallax
+phot_g_mean_mag,float,mag,G-band mean magnitude
+source_id,long,,Source Identifier (DR4)
