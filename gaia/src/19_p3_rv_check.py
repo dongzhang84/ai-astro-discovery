@@ -7,7 +7,7 @@
   拟合：v = γ + s · v_pred（γ、s 自由，加权线性最小二乘）。暗伴星应有 s = 1。
   误差：s 的测量误差，加上轨道参数误差传播来的部分（300 组轨道样本各算一次 s 取标准差），平方和开方。
   只有天体测量的解（Orbital）ω、Ω 同加 180° 不可分，s = −1 同样相容，所以看 |s|；AstroSpectroSB1 有视向速度定符号，看 s。
-  判断：偏离 1 超过 3 倍总误差 → 不相容。另拟合常数模型 v = γ，看视向速度有没有变化。
+  判断（三类，见 verdict）：偏离 1 超过 3 倍总误差 → 不相容；总误差大到 s=0 和 s=1 分不开（1/σ < 3）、偏离算不出、或自己的轨道误差不可靠 → 无法判断；其余 → 未发现显著偏离。另拟合常数模型 v = γ，看视向速度有没有变化。
 只用 rv_validity_flag 为真的点。输出 results/p3/rv_check.csv、rv_check.txt
 """
 import os, glob
@@ -31,6 +31,7 @@ def s_fit(q, bias, jd, v, ev):
     X = np.c_[np.ones_like(vp), vp] / ev[:, None]; y = v / ev; x, *_ = np.linalg.lstsq(X, y, rcond=None)
     return x[1], np.sqrt(np.linalg.inv(X.T @ X)[1, 1]), K, vp, np.sum((y - X @ x) ** 2)
 OWN_SMP = pd.read_csv('results/p3/own_orbit_samples.csv.gz') if OWN else None
+OWN_OK = pd.read_csv('results/p3/own_orbits.csv').set_index('source_id').err_ok if OWN else None   # 自己轨道的误差能不能用（Hessian 正定、e 不在上限）
 def orbit_samples(sid, r):
     """轨道样本：自己的轨道用 27_p3_own_orbits.py 的样本（Hessian 协方差）；发表轨道按候选表各参数的误差独立抽样（表里没有这些量的相关系数）。"""
     if OWN:
@@ -42,6 +43,12 @@ def orbit_samples(sid, r):
                         inc=r.inclination + r.inclination_error * rng.standard_normal(), a0=r.semi_major_axis + r.semi_major_axis_error * rng.standard_normal(),
                         plx=r.parallax + np.hypot(r.parallax_error, 0.007) * rng.standard_normal()))
     return out
+def verdict(sid, dev, st):
+    """三类：无法判断（偏离算不出；自己的轨道误差无法估计或不可靠；总误差大到 s=0 和 s=1 在 3σ 内分不开）、不相容（偏离 > 3σ）、未发现显著偏离。"""
+    if OWN and not bool(OWN_OK.get(sid, False)): return dict(结论='无法判断', 理由='自己的轨道误差无法估计或不可靠（Hessian 失败或 e 在上限）')
+    if not (np.isfinite(dev) and np.isfinite(st)): return dict(结论='无法判断', 理由='偏离算不出')
+    if 1 / st < 3: return dict(结论='无法判断', 理由=f'总误差 {st:.2f}：s=0 和 s=1 分不开')
+    return dict(结论='不相容' if abs(dev) > 3 else '未发现显著偏离', 理由='')
 rows = []
 for d in sorted(glob.glob('data/p3/[0-9]*')):
     sid = int(os.path.basename(d)); f = f'{d}/EPOCH_PARAMETERS_RVS_SINGLE.xml'
@@ -66,7 +73,7 @@ for d in sorted(glob.glob('data/p3/[0-9]*')):
     chi2_const = np.sum(((v - np.average(v, weights=ev ** -2)) / ev) ** 2)
     rows.append(dict(source_id=sid, 官方=group, 解类型=r.solution_type, n_rv=len(t), K预测=K, 预测峰峰=np.ptp(vp), rv误差中位数=np.median(ev),
                      s=s, s测量误差=ss, s轨道误差=s_orb, 判据='|s|' if absmode else 's', 偏离σ=dev, chi2=chi2, chi2_常数=chi2_const,
-                     结论='不相容' if abs(dev) > 3 else '相容'))
+                     **verdict(sid, dev, st)))
 T = pd.DataFrame(rows); T.to_csv(f'results/p3/rv_check{SUF}.csv', index=False, float_format='%.5g')
 cm = pd.crosstab(T.官方, T.结论, margins=True)
 # 约定检验：BH3、BH12、BH26（AstroSpectroSB1，RVS 数据在 results/p2/<名>_rv.csv）用同一预测，s 应为 1

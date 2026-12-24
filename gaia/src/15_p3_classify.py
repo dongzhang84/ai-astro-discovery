@@ -23,7 +23,7 @@ for f in sorted(glob.glob('results/p3/boot_*.csv')):
                      我们=('可靠' if okP and oka else '不可靠'), P发表=r.period, P误差=r.period_error, P原始=P0,
                      P16=pP[0], P84=pP[1], a0发表=r.semi_major_axis, a0误差=r.semi_major_axis_error, a016=pa[0], a084=pa[1],
                      P近原始比例=np.mean(abs(b.P / P0 - 1) < 0.05), P宽度比=(pP[1] - pP[0]) / 2 / r.period_error,
-                     精修失败=int((~b.refined).sum()), N=int(B.N.iloc[0]), significance=r.significance))
+                     精修失败=int((~B[B.rep > 0].refined).sum()), N=int(B.N.iloc[0]), significance=r.significance))
 T = pd.DataFrame(rows); T.to_csv('results/p3/classify.csv', index=False, float_format='%.6g')
 cm = pd.crosstab(T.官方, T.我们, margins=True)
 txt = (f'{len(T)} 个源\n混淆矩阵（行：官方，列：我们）：\n{cm.to_string()}\n\n'

@@ -9,7 +9,7 @@ SB1 解（只有 RVS 逐次视向速度，rv_validity_flag 为真）：
   周期网格 2 天到 3 倍跨度，对数 4000 点；e 0–0.9 步长 0.1；M0 每 20°；v = γ + a cos ν + b sin ν 线性；再 Nelder–Mead。
   K = √(a²+b²)，ω = atan2(−b, a)。
 时间：t_periastron 相对 J2017.5（JD 2457936.875），和候选表同约定，方便后面的检验脚本直接替换。
-输出：results/p3/own_orbits.csv（每源一行，含 P、e 的误差）；results/p3/own_orbit_samples.csv.gz（天体测量解每源 300 组轨道样本，用于误差传播）；results/p3/own_orbits_table.csv（候选表的副本，轨道列换成我们的值，未拟合的源删掉）
+输出：results/p3/own_orbits.csv（每源一行，含 P、e 的误差；hess_ok：剖面 χ² 的 Hessian 正定，否则误差记为无法估计、不出样本；e_boundary：e 停在上限 0.99；err_ok = hess_ok 且不在边界，误差才可用）；results/p3/own_orbit_samples.csv.gz（天体测量解每源 300 组轨道样本，用于误差传播）；results/p3/own_orbits_table.csv（候选表的副本，轨道列换成我们的值，未拟合的源删掉）
 """
 import sys, os
 import numpy as np, pandas as pd
@@ -68,8 +68,13 @@ def fit_astro(A):
             H[i, j] = (fq(q0 + ei + ej) - fq(q0 + ei - ej) - fq(q0 - ei + ej) + fq(q0 - ei - ej)) / (4 * h[i] * h[j])
     try:
         Cq = np.linalg.inv(H / 2) * scale; assert np.all(np.linalg.eigvalsh(Cq) > 0); o['hess_ok'] = True
-    except Exception:
-        Cq = np.diag((h * 10) ** 2); o['hess_ok'] = False
+    except Exception:   # Hessian 不正定或不可逆：不编误差，记为无法估计，不出样本
+        Cq = None; o['hess_ok'] = False
+    # e 停在上限 0.99（人为截断）时最优点在边界上，Hessian 的高斯近似不成立：误差记为不可靠
+    o['e_boundary'] = bool(e >= 0.99 - 1e-6); o['err_ok'] = o['hess_ok'] and not o['e_boundary']
+    if Cq is None:
+        o['P_err'] = o['e_err'] = np.nan
+        return o, pd.DataFrame()
     o['P_err'], o['e_err'] = np.sqrt(Cq[0, 0]), np.sqrt(Cq[1, 1])
     rng = np.random.default_rng(1); smp = []
     for qq in rng.multivariate_normal(q0, Cq, NSAMP):
