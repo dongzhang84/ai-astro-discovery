@@ -2,6 +2,8 @@
 
 目标：用 Gaia DR4 公开数据，独立复现官方找到的双星中的暗黑洞，再看官方没做到的地方。总计划和阶段划分见 [proposal](../docs/proposal_v1.md)；具体做法、公式和每一步的结果写在 LaTeX 工作文档 [`latex/gaia_calc.pdf`](latex/gaia_calc.pdf)（中文，xelatex；源文件 `latex/gaia_calc.tex`，照 classical_particles 的 `calc_numerical.tex`），一个阶段一章。这里只放进度。记录用中文，要公开时再改英文。
 
+**现状（2026-12-23）**：Phase 0–3 完成并收尾，总结和与 OpenOrbit（El-Badry et al. 2026）的对照在工作文档第 6 章。Phase 4、5 暂停：第 0 步发现 OpenOrbit 已经用全部 DR4 逐次天体测量做了原计划的事，见本文末尾。
+
 主要参考文献：Gaia Collaboration, Mazeh et al. (2026)，*Gaia Data Release 4: Dormant black holes discovered in binaries*，A&A 已接收，arXiv [2612.04279](https://arxiv.org/abs/2612.04279)（本地 `refs/2612.04279v1.pdf`，不进 git）。工作文档的文献库在 `latex/refs.bib`。
 
 ## 文件夹
@@ -175,7 +177,7 @@ BH1、BH2 档案里的候选表给的是加了地面视向速度的解；DR4 `ns
 
 **不确定的地方**：第 0 步的答案可能让后面几步大改（比如暗源拿不到逐次数据，或者 gaiamock 可以直接用）。第 0 步做完先报告，再继续。
 
-**第 0 步结果（2026-12-24 凌晨）：按计划停下，等作者决定。**
+**第 0 步结果（2026-12-23 下午）：按计划停下，等作者决定。**
 
 1. **逐次数据。**
    - 批量下载库：逐次天体测量只有 Golden Sample（G<16，约 3.5 TB）。`All-source/AllSourceAstrometry`（605 GB）是每源一行的天体测量解，不是逐次数据。另有卫星扫描规律 `Auxiliary/CommandedScanLaw`（1 GB），自己做模拟器够用。文件清单在 `data/p4/bulk_index/`。
